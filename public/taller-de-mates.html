@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FAF6EE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Taller de Mates" />
+  <meta property="og:title" content="🧩 Taller de Mates" />
+  <meta property="og:description" content="Sumas, restas y multiplicaciones visuales con bloques para practicar jugando." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>" />
+  <title>Taller de Mates</title>
+  <!-- Tailwind CSS para diseño responsivo limpio -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente amigable para niños -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* Configuración base táctil Montessori / LEGO 2.5D */
+    :root {
+      --bg-warm: #FAF6EE;
+      --card-bg: #FFFFFF;
+      --coral: #FF6B6B;
+      --coral-dark: #D94848;
+      --teal: #2EC4B6;
+      --teal-dark: #1E968B;
+      --amber: #FFB703;
+      --amber-dark: #D99600;
+      --indigo: #5E60CE;
+      --indigo-dark: #4345A8;
+      --mint: #52B788;
+      --mint-dark: #3A8F67;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-warm);
+      background-image: radial-gradient(#E8DEC8 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #2D3142;
+    }
+
+    @media (min-width: 1024px) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+    }
+
+    /* Botones 2.5D táctiles con profundidad */
+    .btn-25d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+      min-height: 56px;
+    }
+    .btn-25d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-coral { background-color: var(--coral); color: white; box-shadow: 0 5px 0 var(--coral-dark); }
+    .btn-coral:active { box-shadow: 0 1px 0 var(--coral-dark); }
+
+    .btn-teal { background-color: var(--teal); color: white; box-shadow: 0 5px 0 var(--teal-dark); }
+    .btn-teal:active { box-shadow: 0 1px 0 var(--teal-dark); }
+
+    .btn-amber { background-color: var(--amber); color: #3D2B00; box-shadow: 0 5px 0 var(--amber-dark); }
+    .btn-amber:active { box-shadow: 0 1px 0 var(--amber-dark); }
+
+    .btn-mint { background-color: var(--mint); color: white; box-shadow: 0 5px 0 var(--mint-dark); }
+    .btn-mint:active { box-shadow: 0 1px 0 var(--mint-dark); }
+
+    .btn-indigo { background-color: var(--indigo); color: white; box-shadow: 0 5px 0 var(--indigo-dark); }
+    .btn-indigo:active { box-shadow: 0 1px 0 var(--indigo-dark); }
+
+    .btn-neutral { background-color: #FFFFFF; color: #2D3142; border: 2px solid #E5DEC9; box-shadow: 0 5px 0 #D8CEB6; }
+    .btn-neutral:active { box-shadow: 0 1px 0 #D8CEB6; }
+
+    /* Bloques estilo LEGO / Montessori 2.5D */
+    .block-unit {
+      position: relative;
+      border-radius: 12px;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+    .block-unit::after {
+      /* Pequeño relieve superior tipo pieza LEGO */
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 60%);
+      pointer-events: none;
+    }
+    .block-coral {
+      background: linear-gradient(180deg, #FF7E7E 0%, #FF5959 100%);
+      box-shadow: 0 4px 0 #C93B3B, inset 0 2px 2px rgba(255,255,255,0.4);
+    }
+    .block-teal {
+      background: linear-gradient(180deg, #43D9CB 0%, #24B3A6 100%);
+      box-shadow: 0 4px 0 #177E75, inset 0 2px 2px rgba(255,255,255,0.4);
+    }
+    .block-amber {
+      background: linear-gradient(180deg, #FFC933 0%, #F5A600 100%);
+      box-shadow: 0 4px 0 #BA7D00, inset 0 2px 2px rgba(255,255,255,0.4);
+    }
+    .block-counted {
+      transform: scale(1.1) translateY(-2px);
+      outline: 3px solid #FFD166;
+      z-index: 5;
+    }
+    .block-removed {
+      opacity: 0.25;
+      transform: scale(0.85);
+      box-shadow: none;
+    }
+    .block-removed::before {
+      content: '';
+      position: absolute;
+      width: 75%;
+      height: 4px;
+      background: #2D3142;
+      border-radius: 4px;
+      transform: rotate(-35deg);
+      z-index: 6;
+    }
+
+    /* Barra de decena Base-10 */
+    .ten-rod {
+      display: grid;
+      grid-template-rows: repeat(10, 1fr);
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #FFD15C 0%, #F5A600 100%);
+      box-shadow: 0 5px 0 #B87B00, inset 0 2px 2px rgba(255,255,255,0.5);
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+    .ten-rod-seg {
+      background: rgba(255, 255, 255, 0.38);
+      border-radius: 3px;
+      border-bottom: 1px solid rgba(184, 123, 0, 0.35);
+    }
+    .ten-rod.rod-removed {
+      opacity: 0.25;
+      transform: scale(0.9);
+      box-shadow: none;
+    }
+
+    /* Marco de 10 (Ten-Frame) */
+    .ten-frame {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 6px;
+      padding: 8px;
+      background: #F4EFE3;
+      border: 3px solid #DFD5BE;
+      border-radius: 18px;
+      box-shadow: inset 0 3px 6px rgba(0,0,0,0.06);
+    }
+    .ten-cell {
+      aspect-ratio: 1 / 1;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 12px;
+      border: 2px dashed #D8CEB6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    /* Animaciones suaves */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.42s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0.6), 0 5px 0 var(--amber-dark); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 183, 3, 0), 0 5px 0 var(--amber-dark); }
+    }
+    .animate-magic {
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    /* Rotación animada para Fábrica de Rectángulos */
+    .matrix-wrapper {
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .matrix-rotating {
+      transform: rotate(90deg) scale(0.88);
+    }
+
+    /* Colores de filas para multiplicación */
+    .row-c-0 { background: linear-gradient(180deg, #FF7E7E, #FF5959); box-shadow: 0 3px 0 #C93B3B; }
+    .row-c-1 { background: linear-gradient(180deg, #43D9CB, #24B3A6); box-shadow: 0 3px 0 #177E75; }
+    .row-c-2 { background: linear-gradient(180deg, #FFC933, #F5A600); box-shadow: 0 3px 0 #BA7D00; }
+    .row-c-3 { background: linear-gradient(180deg, #8E90F5, #5E60CE); box-shadow: 0 3px 0 #3E409E; }
+    .row-c-4 { background: linear-gradient(180deg, #74D3A4, #52B788); box-shadow: 0 3px 0 #36805D; }
+    .row-c-5 { background: linear-gradient(180deg, #FFA36C, #F3722C); box-shadow: 0 3px 0 #B84D14; }
+    .row-c-6 { background: linear-gradient(180deg, #F78FB3, #E84393); box-shadow: 0 3px 0 #AD2466; }
+    .row-c-7 { background: linear-gradient(180deg, #63C5F2, #219EBC); box-shadow: 0 3px 0 #146E85; }
+    .row-c-8 { background: linear-gradient(180deg, #B5838D, #8D5B66); box-shadow: 0 3px 0 #633D45; }
+
+    /* Ocultar scrollbars en contenedores internos si hiciera falta */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] lg:h-[100dvh] w-full overflow-x-hidden lg:overflow-hidden select-none">
+
+  <!-- Canvas de confeti superpuesto -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- BARRA SUPERIOR (Header) -->
+  <header class="shrink-0 bg-white/95 backdrop-blur border-b-2 border-[#E8DEC8] px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm z-20">
+    <!-- Logo -->
+    <div class="flex items-center gap-2">
+      <div class="w-10 h-10 rounded-2xl bg-[#FFB703] flex items-center justify-center text-2xl shadow-[0_3px_0_#D99600]">
+        🧩
+      </div>
+      <h1 class="text-lg sm:text-xl font-black tracking-tight text-[#2D3142] hidden sm:block">
+        Taller de Mates
+      </h1>
+    </div>
+
+    <!-- Selector de Perfil (1 toque) -->
+    <div class="flex items-center gap-2 bg-[#F4EFE3] p-1 rounded-2xl border border-[#E5DEC9]">
+      <button id="btn-profile-5" onclick="switchProfile('5')"
+        class="min-h-[44px] px-3 sm:px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-1.5 transition-all">
+        <span class="text-xl">🦋</span>
+        <span>5 años</span>
+      </button>
+      <button id="btn-profile-7" onclick="switchProfile('7')"
+        class="min-h-[44px] px-3 sm:px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-1.5 transition-all">
+        <span class="text-xl">🚀</span>
+        <span>7 años</span>
+      </button>
+    </div>
+
+    <!-- Estrellas, Vitrina y Sonido -->
+    <div class="flex items-center gap-2">
+      <!-- Contador de estrellas + abrir vitrina -->
+      <button onclick="openTrophyModal()"
+        class="min-h-[44px] px-3 rounded-2xl bg-[#FFF6D6] border-2 border-[#FFD166] flex items-center gap-1.5 font-black text-[#8A5A00] active:scale-95 transition-transform"
+        title="Ver logros">
+        <span class="text-xl">⭐</span>
+        <span id="star-count" class="text-lg">0</span>
+        <span id="streak-badge" class="hidden sm:inline-flex items-center text-xs bg-[#FFB703] text-[#3D2B00] px-2 py-0.5 rounded-full ml-1">🔥 0/5</span>
+      </button>
+
+      <!-- Botón de Sonido -->
+      <button id="btn-sound" onclick="toggleSound()"
+        class="min-h-[44px] min-w-[44px] rounded-2xl bg-[#F4EFE3] border-2 border-[#E5DEC9] flex items-center justify-center text-xl active:scale-95 transition-transform"
+        aria-label="Activar o silenciar sonido">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- PESTAÑAS DE LOS 3 MINI-PROGRAMAS -->
+  <nav class="shrink-0 px-3 pt-2 pb-1 flex justify-center gap-2 sm:gap-3 z-10">
+    <button id="tab-add" onclick="switchTab('add')"
+      class="btn-25d flex-1 max-w-[200px] rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 px-3">
+      <span class="text-2xl">➕</span>
+      <span>Sumas</span>
+    </button>
+    <button id="tab-sub" onclick="switchTab('sub')"
+      class="btn-25d flex-1 max-w-[200px] rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 px-3">
+      <span class="text-2xl">➖</span>
+      <span>Restas</span>
+    </button>
+    <button id="tab-mul" onclick="switchTab('mul')"
+      class="btn-25d flex-1 max-w-[220px] rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 px-3">
+      <span class="text-2xl">✖️</span>
+      <span>Multiplicar</span>
+    </button>
+  </nav>
+
+  <!-- ÁREA PRINCIPAL (Adaptativa sin scroll en tablet) -->
+  <main class="flex-1 min-h-0 px-3 pb-3 pt-1 flex flex-col lg:flex-row gap-3 lg:overflow-hidden max-w-7xl w-full mx-auto">
+
+    <!-- PANEL IZQUIERDO: ZONA VISUAL MANIPULABLE -->
+    <section class="flex-[1.35] min-h-0 bg-white rounded-3xl border-2 border-[#E8DEC8] shadow-sm p-3 sm:p-4 flex flex-col justify-between lg:overflow-hidden relative">
+      <!-- Barra contextual superior del taller -->
+      <div id="visual-toolbar" class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-2">
+        <!-- Se rellena dinámicamente según modo y perfil -->
+      </div>
+
+      <!-- Lienzo interactivo de bloques -->
+      <div id="visual-stage" class="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 lg:overflow-hidden">
+        <!-- Bloques Ten-Frame, Base-10 o Matriz -->
+      </div>
+
+      <!-- Barra inferior de apoyo / acción mágica -->
+      <div id="visual-footer" class="shrink-0 flex flex-wrap items-center justify-center gap-2 mt-2 min-h-[44px]">
+        <!-- Botones mágicos: Juntar 10, Romper decena, Ver animación, Girar 90° -->
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: OPERACIÓN Y RESPUESTA -->
+    <section class="flex-1 min-h-0 bg-white rounded-3xl border-2 border-[#E8DEC8] shadow-sm p-3 sm:p-4 flex flex-col justify-between lg:overflow-hidden">
+      <!-- Cabecera de la operación -->
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <button id="btn-hint" onclick="triggerHint()"
+          class="min-h-[48px] px-4 rounded-2xl bg-[#FFF6D6] border-2 border-[#FFD166] text-[#8A5A00] font-extrabold text-sm sm:text-base flex items-center gap-1.5 active:scale-95 transition-transform">
+          <span class="text-xl">💡</span>
+          <span>Pista</span>
+        </button>
+
+        <!-- Conmutador Opciones / Teclado (oculto en modo Explorar) -->
+        <div id="input-mode-toggle" class="flex bg-[#F4EFE3] p-1 rounded-xl border border-[#E5DEC9] text-xs sm:text-sm font-extrabold">
+          <button id="btn-mode-choices" onclick="setInputMode('choices')" class="px-3 py-1.5 rounded-lg transition-all">4 Opciones</button>
+          <button id="btn-mode-keypad" onclick="setInputMode('keypad')" class="px-3 py-1.5 rounded-lg transition-all">Teclado</button>
+        </div>
+      </div>
+
+      <!-- Ecuación en grande -->
+      <div id="equation-display" class="shrink-0 my-1 sm:my-2 text-center">
+        <!-- Ej: 4 + 3 = ? -->
+      </div>
+
+      <!-- Mensaje suave de ánimo / pista -->
+      <div id="feedback-banner" class="shrink-0 text-center min-h-[28px] text-sm sm:text-base font-extrabold text-[#5E60CE]">
+      </div>
+
+      <!-- Controles de respuesta (Opciones, Teclado o Controles Explorar) -->
+      <div id="answer-zone" class="flex-1 min-h-0 flex flex-col justify-center">
+        <!-- Se renderiza dinámicamente -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE VITRINA DE LOGROS -->
+  <div id="trophy-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-4 border-[#FFD166] max-w-md w-full p-5 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-2xl font-black text-[#2D3142] flex items-center gap-2">
+          <span>🏆</span>
+          <span id="trophy-title">Vitrina de Logros</span>
+        </h2>
+        <button onclick="closeTrophyModal()" class="w-11 h-11 rounded-2xl bg-[#F4EFE3] font-black text-xl flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-sm font-bold text-[#6B7280] mb-4">¡Cada reto resuelto suma una estrella y desbloquea pegatinas!</p>
+      <div id="trophy-grid" class="grid grid-cols-3 gap-3 mb-4">
+        <!-- Logros generados por JS -->
+      </div>
+      <button onclick="closeTrophyModal()" class="btn-25d btn-amber w-full rounded-2xl font-black text-lg">
+        ¡Seguir jugando!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. SINTETIZADOR DE AUDIO SUAVE (Web Audio API - sin archivos externos)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+        if (!enabled) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle: () => { enabled = !enabled; return enabled; },
+        // Pop táctil ascendente al tocar bloques
+        pop: (step = 0) => {
+          const scale = [330, 370, 415, 440, 494, 554, 587, 659, 740, 830];
+          const freq = scale[step % scale.length];
+          playTone(freq, 0.11, 'triangle', 0.15);
+        },
+        // Sonido mágico (juntar 10, romper decena, girar)
+        magic: () => {
+          playTone(523.25, 0.12, 'sine', 0.12, 0);
+          playTone(659.25, 0.12, 'sine', 0.12, 0.07);
+          playTone(783.99, 0.18, 'sine', 0.14, 0.14);
+        },
+        // Acorde alegre al acertar
+        success: () => {
+          playTone(523.25, 0.18, 'triangle', 0.14, 0);
+          playTone(659.25, 0.18, 'triangle', 0.14, 0.08);
+          playTone(783.99, 0.22, 'triangle', 0.14, 0.16);
+          playTone(1046.5, 0.35, 'sine', 0.16, 0.24);
+        },
+        // Fanfarria suave en racha de 5
+        streak: () => {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            playTone(f, 0.22, 'triangle', 0.14, i * 0.08);
+          });
+        },
+        // Sonido suave neutro al reintentar
+        gentleRetry: () => {
+          playTone(280, 0.14, 'sine', 0.1, 0);
+          playTone(240, 0.18, 'sine', 0.09, 0.1);
+        }
+      };
+    })();
+
+    /* =====================================================================
+       2. CONFETI LIGERO EN CANVAS
+       ===================================================================== */
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launch(count = 45) {
+        const colors = ['#FF6B6B', '#2EC4B6', '#FFB703', '#5E60CE', '#52B788', '#F78FB3'];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 11 - 4,
+            size: Math.random() * 8 + 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!rafId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter(p => p.life > 0 && p.y < canvas.height + 30);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32; // gravedad
+          p.rot += p.vrot;
+          p.life -= 0.014;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(loop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      return { launch };
+    })();
+
+    /* =====================================================================
+       3. ESTADO GLOBAL Y PERSISTENCIA (localStorage)
+       ===================================================================== */
+    const STORAGE_KEY = 'taller_de_mates_v1';
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        '5': { stars: 0, streak: 0 },
+        '7': { stars: 0, streak: 0 }
+      };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (e) {}
+    }
+
+    const ACHIEVEMENTS = [
+      { stars: 1,  icon: '🌱', name: 'Primera estrella' },
+      { stars: 5,  icon: '🦋', name: 'Racha brillante' },
+      { stars: 10, icon: '🌈', name: 'Diez de diez' },
+      { stars: 20, icon: '🦄', name: 'Maga de bloques' },
+      { stars: 35, icon: '🚀', name: 'Súper cohete' },
+      { stars: 50, icon: '👑', name: 'Maestra Mate' }
+    ];
+
+    const state = {
+      profile: '5',          // '5' o '7'
+      tab: 'add',            // 'add' | 'sub' | 'mul'
+      maxRange5: 10,         // 10 o 20 para perfil 5 años
+      inputMode: 'choices',  // 'choices' | 'keypad'
+      mulMode: 'challenge',  // 'challenge' | 'explore'
+      progress: loadProgress(),
+
+      // Reto actual
+      a: 4,
+      b: 3,
+      answer: 7,
+      choices: [],
+      keypadValue: '',
+      solved: false,
+
+      // Estado interactivo de bloques
+      countedBlocks: [],     // índices tocados en orden para contar 1, 2, 3...
+      removedBlocks: new Set(), // índices tachados/quitados en resta 5 años
+      regroupedAdd: false,   // si ya pulsó "¡Juntar 10!" en suma 7 años
+      borrowedSub: false,    // si ya pulsó "¡Romper decena!" en resta 7 años
+      subAnimDone: false,    // si se mostró la resta visual en 7 años
+      mulRotated: false,     // si se giró la matriz 90°
+      exploreRows: 3,
+      exploreCols: 4,
+      hintRunning: false
+    };
+
+    /* =====================================================================
+       4. GENERACIÓN DE RETOS PEDAGÓGICOS
+       ===================================================================== */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateChoices(correct) {
+      const set = new Set([correct]);
+      let guard = 0;
+      while (set.size < 4 && guard < 60) {
+        guard++;
+        const offset = randInt(-4, 4);
+        const candidate = correct + offset;
+        if (candidate >= 0 && candidate !== correct) {
+          set.add(candidate);
+        }
+      }
+      while (set.size < 4) set.add(correct + set.size);
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    function newChallenge() {
+      state.solved = false;
+      state.keypadValue = '';
+      state.countedBlocks = [];
+      state.removedBlocks = new Set();
+      state.regroupedAdd = false;
+      state.borrowedSub = false;
+      state.subAnimDone = false;
+      state.mulRotated = false;
+      state.hintRunning = false;
+
+      if (state.tab === 'add') {
+        if (state.profile === '5') {
+          const max = state.maxRange5;
+          const total = randInt(3, max);
+          state.a = randInt(1, total - 1);
+          state.b = total - state.a;
+          state.answer = total;
+        } else {
+          // Perfil 7 años: sumas hasta 50, priorizando con llevada (60% prob.)
+          if (Math.random() < 0.65) {
+            const u1 = randInt(4, 9);
+            const u2 = randInt(10 - u1, 9);
+            const d1 = randInt(1, 2);
+            const d2 = randInt(0, 1);
+            state.a = d1 * 10 + u1;
+            state.b = d2 * 10 + u2;
+          } else {
+            state.a = randInt(11, 28);
+            state.b = randInt(4, 50 - state.a);
+          }
+          state.answer = state.a + state.b;
+        }
+      } else if (state.tab === 'sub') {
+        if (state.profile === '5') {
+          const max = state.maxRange5;
+          state.a = randInt(3, max);
+          state.b = randInt(1, state.a - 1);
+          state.answer = state.a - state.b;
+        } else {
+          // Perfil 7 años: restas hasta 50, priorizando con llevada (65% prob.)
+          if (Math.random() < 0.65) {
+            const d1 = randInt(2, 4);
+            const u1 = randInt(0, 6);
+            const u2 = randInt(u1 + 1, 9);
+            const d2 = randInt(0, d1 - 1);
+            state.a = d1 * 10 + u1;
+            state.b = d2 * 10 + u2;
+          } else {
+            state.a = randInt(15, 48);
+            state.b = randInt(3, state.a - 2);
+          }
+          state.answer = state.a - state.b;
+        }
+      } else if (state.tab === 'mul') {
+        if (state.profile === '5') {
+          state.a = randInt(1, 4);
+          state.b = randInt(2, 4);
+        } else {
+          state.a = randInt(2, 9);
+          state.b = randInt(2, 9);
+        }
+        state.answer = state.a * state.b;
+      }
+
+      state.choices = generateChoices(state.answer);
+      setFeedback('');
+      renderAll();
+    }
+
+    /* =====================================================================
+       5. CAMBIO DE PERFIL, PESTAÑAS Y CONTROLES
+       ===================================================================== */
+    function switchProfile(p) {
+      state.profile = p;
+      // Por defecto: 4 opciones para 5 años, teclado para 7 años (editable en cualquier momento)
+      state.inputMode = p === '5' ? 'choices' : 'keypad';
+      SoundFX.pop(p === '5' ? 3 : 6);
+      newChallenge();
+    }
+
+    function switchTab(t) {
+      state.tab = t;
+      SoundFX.pop(4);
+      newChallenge();
+    }
+
+    function setRange5(max) {
+      state.maxRange5 = max;
+      SoundFX.pop(5);
+      newChallenge();
+    }
+
+    function setInputMode(mode) {
+      state.inputMode = mode;
+      state.keypadValue = '';
+      SoundFX.pop(2);
+      renderRightPanel();
+    }
+
+    function setMulMode(mode) {
+      state.mulMode = mode;
+      state.mulRotated = false;
+      SoundFX.pop(5);
+      if (mode === 'challenge') {
+        newChallenge();
+      } else {
+        setFeedback('Toca la cuadrícula o usa + y − para construir rectángulos');
+        renderAll();
+      }
+    }
+
+    function toggleSound() {
+      const on = SoundFX.toggle();
+      document.getElementById('btn-sound').textContent = on ? '🔊' : '🔇';
+      if (on) SoundFX.pop(5);
+    }
+
+    function setFeedback(msg, colorClass = 'text-[#5E60CE]') {
+      const el = document.getElementById('feedback-banner');
+      el.className = `shrink-0 text-center min-h-[28px] text-sm sm:text-base font-extrabold ${colorClass}`;
+      el.textContent = msg;
+    }
+
+    /* =====================================================================
+       6. VERIFICACIÓN DE RESPUESTA Y RECOMPENSAS
+       ===================================================================== */
+    function checkAnswer(val, btnEl = null) {
+      if (state.solved) return;
+      const num = parseInt(val, 10);
+      if (isNaN(num)) return;
+
+      if (num === state.answer) {
+        state.solved = true;
+        const prof = state.progress[state.profile];
+        prof.stars += 1;
+        prof.streak += 1;
+        saveProgress();
+        renderHeader();
+
+        if (prof.streak % 5 === 0) {
+          SoundFX.streak();
+          Confetti.launch(95);
+          setFeedback('🎉 ¡RACHA DE 5! ¡Eres increíble!', 'text-[#1E968B]');
+        } else {
+          SoundFX.success();
+          Confetti.launch(45);
+          const msgs = ['🌟 ¡Muy bien!', '✨ ¡Genial!', '🎉 ¡Lo conseguiste!', '💫 ¡Fantástico!'];
+          setFeedback(msgs[randInt(0, msgs.length - 1)], 'text-[#1E968B]');
+        }
+
+        renderEquation();
+        setTimeout(() => {
+          if (state.solved) newChallenge();
+        }, 1650);
+      } else {
+        SoundFX.gentleRetry();
+        if (btnEl) {
+          btnEl.classList.remove('animate-shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('animate-shake');
+        }
+        state.keypadValue = '';
+        renderAnswerZone();
+        setFeedback('Casi… ¡toca los bloques para contar o pulsa 💡 Pista!', 'text-[#D97706]');
+      }
+    }
+
+    function pressKey(k) {
+      if (state.solved) return;
+      SoundFX.pop(2);
+      if (k === 'del') {
+        state.keypadValue = state.keypadValue.slice(0, -1);
+        renderEquation();
+      } else if (k === 'ok') {
+        if (state.keypadValue.length > 0) {
+          const okBtn = document.getElementById('btn-keypad-ok');
+          checkAnswer(state.keypadValue, okBtn);
+        }
+      } else {
+        if (state.keypadValue.length < 3) {
+          state.keypadValue += String(k);
+          renderEquation();
+        }
+      }
+    }
+
+    /* =====================================================================
+       7. INTERACCIONES CON BLOQUES Y PISTAS ANIMADAS
+       ===================================================================== */
+    function tapCountBlock(idx) {
+      const pos = state.countedBlocks.indexOf(idx);
+      if (pos !== -1) {
+        // Si ya estaba contado, lo desmarca si es el último o reinicia
+        state.countedBlocks.splice(pos, 1);
+      } else {
+        state.countedBlocks.push(idx);
+        SoundFX.pop(state.countedBlocks.length - 1);
+      }
+      renderVisualStage();
+    }
+
+    function tapRemoveBlock(idx) {
+      if (state.removedBlocks.has(idx)) {
+        state.removedBlocks.delete(idx);
+        SoundFX.pop(2);
+      } else {
+        state.removedBlocks.add(idx);
+        SoundFX.pop(0);
+      }
+      renderVisualStage();
+      const remaining = state.a - state.removedBlocks.size;
+      setFeedback(`Has quitado ${state.removedBlocks.size}. Quedan ${remaining} bloques.`, 'text-[#5E60CE]');
+    }
+
+    function animateSub5() {
+      if (state.hintRunning) return;
+      state.hintRunning = true;
+      state.removedBlocks = new Set();
+      renderVisualStage();
+
+      let step = 0;
+      const interval = setInterval(() => {
+        if (step >= state.b) {
+          clearInterval(interval);
+          state.hintRunning = false;
+          setFeedback(`Quitamos ${state.b} y quedan ${state.answer} bloques.`, 'text-[#1E968B]');
+          return;
+        }
+        // Quitar desde el final para que sea muy visual
+        const idxToRemove = state.a - 1 - step;
+        state.removedBlocks.add(idxToRemove);
+        SoundFX.pop(step);
+        renderVisualStage();
+        step++;
+      }, 360);
+    }
+
+    function doRegroupAdd() {
+      state.regroupedAdd = true;
+      SoundFX.magic();
+      setFeedback('✨ ¡10 cubitos se juntaron en 1 barra de decena!', 'text-[#D97706]');
+      renderVisualStage();
+      renderVisualFooter();
+    }
+
+    function doBorrowSub() {
+      state.borrowedSub = true;
+      SoundFX.magic();
+      setFeedback('💥 ¡1 barra de decena se convirtió en 10 cubitos!', 'text-[#D97706]');
+      renderVisualStage();
+      renderVisualFooter();
+    }
+
+    function toggleSubVisual7() {
+      state.subAnimDone = !state.subAnimDone;
+      SoundFX.pop(4);
+      renderVisualStage();
+      renderVisualFooter();
+    }
+
+    function rotateMatrix() {
+      const wrap = document.getElementById('matrix-wrapper');
+      SoundFX.magic();
+      if (wrap) {
+        wrap.classList.add('matrix-rotating');
+        setTimeout(() => {
+          state.mulRotated = !state.mulRotated;
+          renderVisualStage();
+          renderEquation();
+        }, 320);
+      } else {
+        state.mulRotated = !state.mulRotated;
+        renderVisualStage();
+        renderEquation();
+      }
+    }
+
+    function updateExplore(rows, cols) {
+      const max = state.profile === '5' ? 5 : 9;
+      state.exploreRows = Math.max(1, Math.min(max, rows));
+      state.exploreCols = Math.max(1, Math.min(max, cols));
+      SoundFX.pop(state.exploreRows + state.exploreCols);
+      renderAll();
+    }
+
+    // Botón "Pista" paso a paso
+    function triggerHint() {
+      if (state.hintRunning) return;
+
+      if (state.tab === 'add' && state.profile === '5') {
+        state.hintRunning = true;
+        state.countedBlocks = [];
+        renderVisualStage();
+        let i = 0;
+        const total = state.a + state.b;
+        const timer = setInterval(() => {
+          if (i >= total) {
+            clearInterval(timer);
+            state.hintRunning = false;
+            setFeedback(`¡Son ${total} bloques en total!`, 'text-[#1E968B]');
+            return;
+          }
+          state.countedBlocks.push(i);
+          SoundFX.pop(i);
+          renderVisualStage();
+          i++;
+        }, 260);
+      } else if (state.tab === 'sub' && state.profile === '5') {
+        animateSub5();
+      } else if (state.tab === 'add' && state.profile === '7') {
+        const uSum = (state.a % 10) + (state.b % 10);
+        if (uSum >= 10 && !state.regroupedAdd) {
+          doRegroupAdd();
+        } else {
+          const tens = Math.floor(state.answer / 10);
+          const ones = state.answer % 10;
+          setFeedback(`Cuenta: ${tens} decenas (${tens * 10}) + ${ones} unidades = ${state.answer}`, 'text-[#1E968B]');
+          SoundFX.magic();
+        }
+      } else if (state.tab === 'sub' && state.profile === '7') {
+        const uA = state.a % 10;
+        const uB = state.b % 10;
+        if (uA < uB && !state.borrowedSub) {
+          doBorrowSub();
+        } else {
+          state.subAnimDone = true;
+          renderVisualStage();
+          renderVisualFooter();
+          setFeedback(`Quita ${Math.floor(state.b / 10)} barras y ${uB} cubitos. ¡Mira los que quedan!`, 'text-[#1E968B]');
+          SoundFX.magic();
+        }
+      } else if (state.tab === 'mul') {
+        const r = state.mulRotated ? state.b : state.a;
+        const c = state.mulRotated ? state.a : state.b;
+        setFeedback(`Son ${r} filas de ${c}: ${Array(r).fill(c).join(' + ')}`, 'text-[#1E968B]');
+        SoundFX.magic();
+      }
+    }
+
+    /* =====================================================================
+       8. RENDERIZADO DE LA INTERFAZ
+       ===================================================================== */
+    function renderAll() {
+      renderHeader();
+      renderTabs();
+      renderVisualToolbar();
+      renderVisualStage();
+      renderVisualFooter();
+      renderRightPanel();
+    }
+
+    function renderHeader() {
+      const p5 = document.getElementById('btn-profile-5');
+      const p7 = document.getElementById('btn-profile-7');
+      if (state.profile === '5') {
+        p5.className = 'min-h-[44px] px-3 sm:px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-1.5 bg-[#FF6B6B] text-white shadow-sm';
+        p7.className = 'min-h-[44px] px-3 sm:px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-1.5 text-[#5A6275]';
+      } else {
+        p7.className = 'min-h-[44px] px-3 sm:px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-1.5 bg-[#2EC4B6] text-white shadow-sm';
+        p5.className = 'min-h-[44px] px-3 sm:px-4 rounded-xl font-extrabold text-sm sm:text-base flex items-center gap-1.5 text-[#5A6275]';
+      }
+
+      const prof = state.progress[state.profile];
+      document.getElementById('star-count').textContent = prof.stars;
+      const streakMod = prof.streak % 5;
+      document.getElementById('streak-badge').textContent = `🔥 ${streakMod}/5`;
+    }
+
+    function renderTabs() {
+      const map = {
+        add: { el: document.getElementById('tab-add'), active: 'btn-coral' },
+        sub: { el: document.getElementById('tab-sub'), active: 'btn-teal' },
+        mul: { el: document.getElementById('tab-mul'), active: 'btn-indigo' }
+      };
+      Object.entries(map).forEach(([k, info]) => {
+        info.el.className = `btn-25d flex-1 max-w-[220px] rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-2 px-3 ${
+          state.tab === k ? info.active : 'btn-neutral'
+        }`;
+      });
+    }
+
+    function renderVisualToolbar() {
+      const bar = document.getElementById('visual-toolbar');
+      if (state.tab === 'mul') {
+        bar.innerHTML = `
+          <span class="text-sm sm:text-base font-black text-[#5E60CE] flex items-center gap-1.5">
+            <span>🏭</span> Fábrica de Rectángulos
+          </span>
+          <div class="flex bg-[#F4EFE3] p-1 rounded-xl border border-[#E5DEC9] text-xs sm:text-sm font-extrabold">
+            <button onclick="setMulMode('challenge')" class="px-3 py-1.5 rounded-lg ${state.mulMode === 'challenge' ? 'bg-[#5E60CE] text-white' : 'text-[#5A6275]'}">🎯 Reto</button>
+            <button onclick="setMulMode('explore')" class="px-3 py-1.5 rounded-lg ${state.mulMode === 'explore' ? 'bg-[#5E60CE] text-white' : 'text-[#5A6275]'}">🎨 Explorar libre</button>
+          </div>
+        `;
+      } else if (state.profile === '5') {
+        const label = state.tab === 'add' ? 'Toca los bloques para contarlos' : 'Toca los bloques para quitarlos';
+        bar.innerHTML = `
+          <span class="text-xs sm:text-sm font-extrabold text-[#6B7280]">${label}</span>
+          <div class="flex bg-[#F4EFE3] p-1 rounded-xl border border-[#E5DEC9] text-xs font-extrabold">
+            <button onclick="setRange5(10)" class="px-2.5 py-1 rounded-lg ${state.maxRange5 === 10 ? 'bg-[#FF6B6B] text-white' : 'text-[#5A6275]'}">Hasta 10</button>
+            <button onclick="setRange5(20)" class="px-2.5 py-1 rounded-lg ${state.maxRange5 === 20 ? 'bg-[#FF6B6B] text-white' : 'text-[#5A6275]'}">Hasta 20</button>
+          </div>
+        `;
+      } else {
+        const label = state.tab === 'add'
+          ? 'Bloques Base-10 (barras de 10 y cubitos de 1)'
+          : 'Bloques Base-10 (resta con llevadas visual)';
+        bar.innerHTML = `
+          <span class="text-xs sm:text-sm font-extrabold text-[#6B7280]">${label}</span>
+          <span class="text-xs font-black bg-[#FFF6D6] text-[#8A5A00] px-2.5 py-1 rounded-full">Hasta 50</span>
+        `;
+      }
+    }
+
+    function renderVisualStage() {
+      const stage = document.getElementById('visual-stage');
+
+      /* --- SUMAS 5 AÑOS (Ten-Frames) --- */
+      if (state.tab === 'add' && state.profile === '5') {
+        const total = state.a + state.b;
+        const numFrames = total > 10 ? 2 : 1;
+        let html = `<div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">`;
+
+        for (let f = 0; f < numFrames; f++) {
+          html += `<div class="ten-frame w-full max-w-[270px] sm:max-w-[250px]">`;
+          for (let c = 0; c < 10; c++) {
+            const idx = f * 10 + c;
+            if (idx < total) {
+              const colorClass = idx < state.a ? 'block-coral' : 'block-teal';
+              const countOrder = state.countedBlocks.indexOf(idx);
+              const isCounted = countOrder !== -1;
+              html += `
+                <div class="ten-cell">
+                  <div onclick="tapCountBlock(${idx})"
+                    class="block-unit ${colorClass} ${isCounted ? 'block-counted' : ''} w-full h-full text-lg sm:text-xl">
+                    ${isCounted ? (countOrder + 1) : ''}
+                  </div>
+                </div>`;
+            } else {
+              html += `<div class="ten-cell"></div>`;
+            }
+          }
+          html += `</div>`;
+        }
+        html += `</div>`;
+        stage.innerHTML = html;
+        return;
+      }
+
+      /* --- RESTAS 5 AÑOS (Ten-Frames interactivos) --- */
+      if (state.tab === 'sub' && state.profile === '5') {
+        const numFrames = state.a > 10 ? 2 : 1;
+        let html = `<div class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">`;
+        for (let f = 0; f < numFrames; f++) {
+          html += `<div class="ten-frame w-full max-w-[270px] sm:max-w-[250px]">`;
+          for (let c = 0; c < 10; c++) {
+            const idx = f * 10 + c;
+            if (idx < state.a) {
+              const isRemoved = state.removedBlocks.has(idx);
+              html += `
+                <div class="ten-cell">
+                  <div onclick="tapRemoveBlock(${idx})"
+                    class="block-unit block-coral ${isRemoved ? 'block-removed' : ''} w-full h-full text-base">
+                  </div>
+                </div>`;
+            } else {
+              html += `<div class="ten-cell"></div>`;
+            }
+          }
+          html += `</div>`;
+        }
+        html += `</div>`;
+        stage.innerHTML = html;
+        return;
+      }
+
+      /* --- SUMAS 7 AÑOS (Base-10 con reagrupación) --- */
+      if (state.tab === 'add' && state.profile === '7') {
+        const dA = Math.floor(state.a / 10), uA = state.a % 10;
+        const dB = Math.floor(state.b / 10), uB = state.b % 10;
+        const totalTens = dA + dB + (state.regroupedAdd ? 1 : 0);
+        const totalUnits = (uA + uB) - (state.regroupedAdd ? 10 : 0);
+
+        let rodsHtml = '';
+        for (let i = 0; i < totalTens; i++) {
+          const isNew = state.regroupedAdd && i === totalTens - 1;
+          rodsHtml += `
+            <div class="ten-rod w-7 sm:w-8 h-32 sm:h-36 ${isNew ? 'animate-pop ring-4 ring-[#FF6B6B]' : ''}" title="10">
+              ${'<div class="ten-rod-seg"></div>'.repeat(10)}
+            </div>`;
+        }
+
+        let unitsHtml = '';
+        if (state.regroupedAdd) {
+          for (let i = 0; i < totalUnits; i++) {
+            unitsHtml += `<div class="block-unit block-teal w-7 h-7 sm:w-8 sm:h-8 text-xs animate-pop">${i + 1}</div>`;
+          }
+        } else {
+          for (let i = 0; i < uA; i++) {
+            unitsHtml += `<div class="block-unit block-coral w-7 h-7 sm:w-8 sm:h-8 text-xs"></div>`;
+          }
+          for (let i = 0; i < uB; i++) {
+            unitsHtml += `<div class="block-unit block-teal w-7 h-7 sm:w-8 sm:h-8 text-xs"></div>`;
+          }
+        }
+
+        stage.innerHTML = `
+          <div class="flex items-end justify-center gap-6 sm:gap-8 w-full px-2">
+            <div class="flex flex-col items-center gap-2">
+              <div class="flex items-end gap-2 min-h-[135px]">${rodsHtml || '<span class="text-xs text-gray-400">0</span>'}</div>
+              <span class="text-xs sm:text-sm font-black bg-[#FFF6D6] text-[#8A5A00] px-3 py-1 rounded-full">Decenas: ${totalTens}</span>
+            </div>
+            <div class="flex flex-col items-center gap-2 max-w-[190px]">
+              <div class="flex flex-wrap justify-center gap-1.5 min-h-[70px] content-end">${unitsHtml || '<span class="text-xs text-gray-400">0</span>'}</div>
+              <span class="text-xs sm:text-sm font-black bg-[#E6FAF8] text-[#177E75] px-3 py-1 rounded-full">Unidades: ${totalUnits}</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      /* --- RESTAS 7 AÑOS (Base-10 con desagrupación) --- */
+      if (state.tab === 'sub' && state.profile === '7') {
+        const dA = Math.floor(state.a / 10), uA = state.a % 10;
+        const dB = Math.floor(state.b / 10), uB = state.b % 10;
+
+        const availTens = state.borrowedSub ? dA - 1 : dA;
+        const availUnits = state.borrowedSub ? uA + 10 : uA;
+
+        let rodsHtml = '';
+        for (let i = 0; i < availTens; i++) {
+          const isSubtracted = state.subAnimDone && i >= (availTens - dB);
+          rodsHtml += `
+            <div class="ten-rod w-7 sm:w-8 h-32 sm:h-36 ${isSubtracted ? 'rod-removed' : ''}">
+              ${'<div class="ten-rod-seg"></div>'.repeat(10)}
+            </div>`;
+        }
+
+        let unitsHtml = '';
+        for (let i = 0; i < availUnits; i++) {
+          const isBorrowed = state.borrowedSub && i >= uA;
+          const isSubtracted = state.subAnimDone && i >= (availUnits - uB);
+          unitsHtml += `
+            <div class="block-unit ${isBorrowed ? 'block-amber animate-pop' : 'block-coral'} ${isSubtracted ? 'block-removed' : ''} w-7 h-7 sm:w-8 sm:h-8 text-xs">
+            </div>`;
+        }
+
+        stage.innerHTML = `
+          <div class="flex items-end justify-center gap-6 sm:gap-8 w-full px-2">
+            <div class="flex flex-col items-center gap-2">
+              <div class="flex items-end gap-2 min-h-[135px]">${rodsHtml || '<span class="text-xs text-gray-400">0</span>'}</div>
+              <span class="text-xs sm:text-sm font-black bg-[#FFF6D6] text-[#8A5A00] px-3 py-1 rounded-full">Decenas: ${state.subAnimDone ? availTens - dB : availTens}</span>
+            </div>
+            <div class="flex flex-col items-center gap-2 max-w-[210px]">
+              <div class="flex flex-wrap justify-center gap-1.5 min-h-[70px] content-end">${unitsHtml || '<span class="text-xs text-gray-400">0</span>'}</div>
+              <span class="text-xs sm:text-sm font-black bg-[#FFE8E8] text-[#C93B3B] px-3 py-1 rounded-full">Unidades: ${state.subAnimDone ? availUnits - uB : availUnits}</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      /* --- MULTIPLICACIÓN (Fábrica de Rectángulos) --- */
+      if (state.tab === 'mul') {
+        const isExplore = state.mulMode === 'explore';
+        const baseR = isExplore ? state.exploreRows : state.a;
+        const baseC = isExplore ? state.exploreCols : state.b;
+        const rows = state.mulRotated ? baseC : baseR;
+        const cols = state.mulRotated ? baseR : baseC;
+
+        const maxGrid = isExplore ? (state.profile === '5' ? 5 : 9) : Math.max(rows, cols);
+        // Tamaño adaptativo de cada celda para que nunca haga scroll
+        const cellSize = maxGrid <= 5 ? 'w-10 h-10 sm:w-11 sm:h-11' : (maxGrid <= 7 ? 'w-7 h-7 sm:w-8 sm:h-8' : 'w-6 h-6 sm:w-7 sm:h-7');
+
+        let gridHtml = '';
+        if (isExplore) {
+          // Cuadrícula interactiva completa donde tocar (r, c) construye el rectángulo
+          gridHtml += `<div id="matrix-wrapper" class="matrix-wrapper grid gap-1.5 p-2 bg-[#F4EFE3] rounded-2xl border-2 border-[#E5DEC9]" style="grid-template-columns: repeat(${maxGrid}, minmax(0, 1fr));">`;
+          for (let r = 1; r <= maxGrid; r++) {
+            for (let c = 1; c <= maxGrid; c++) {
+              const active = r <= rows && c <= cols;
+              const color = active ? `block-unit row-c-${(r - 1) % 9}` : 'bg-white/70 border border-dashed border-[#D8CEB6] rounded-lg cursor-pointer';
+              gridHtml += `<div onclick="updateExplore(${r}, ${c})" class="${cellSize} ${color}"></div>`;
+            }
+          }
+          gridHtml += `</div>`;
+        } else {
+          gridHtml += `<div id="matrix-wrapper" class="matrix-wrapper grid gap-1.5 p-2.5 bg-[#F4EFE3] rounded-2xl border-2 border-[#E5DEC9]" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">`;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              gridHtml += `<div class="block-unit row-c-${r % 9} ${cellSize}"></div>`;
+            }
+          }
+          gridHtml += `</div>`;
+        }
+
+        const repeatedSum = Array(rows).fill(cols).join(' + ');
+
+        stage.innerHTML = `
+          <div class="flex flex-col items-center gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs sm:text-sm font-black text-[#5E60CE] bg-[#EEF0FF] px-2.5 py-1 rounded-xl">${rows} filas</span>
+              <span class="text-xs sm:text-sm font-black text-[#1E968B] bg-[#E6FAF8] px-2.5 py-1 rounded-xl">${cols} columnas</span>
+            </div>
+            ${gridHtml}
+            <div class="text-xs sm:text-sm font-extrabold text-[#5A6275] bg-[#FAF6EE] px-3 py-1 rounded-full border border-[#E5DEC9]">
+              Suma repetida: <span class="text-[#2D3142] font-black">${repeatedSum}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderVisualFooter() {
+      const footer = document.getElementById('visual-footer');
+      footer.innerHTML = '';
+
+      if (state.tab === 'sub' && state.profile === '5') {
+        footer.innerHTML = `
+          <button onclick="animateSub5()" class="btn-25d btn-teal px-5 rounded-2xl font-extrabold text-sm sm:text-base flex items-center gap-2">
+            <span>▶️</span> Ver animación (quitar ${state.b})
+          </button>
+        `;
+      } else if (state.tab === 'add' && state.profile === '7') {
+        const uSum = (state.a % 10) + (state.b % 10);
+        if (uSum >= 10 && !state.regroupedAdd) {
+          footer.innerHTML = `
+            <button onclick="doRegroupAdd()" class="btn-25d btn-amber animate-magic px-5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2">
+              <span>✨</span> ¡Juntar 10 cubitos!
+            </button>
+          `;
+        }
+      } else if (state.tab === 'sub' && state.profile === '7') {
+        const uA = state.a % 10;
+        const uB = state.b % 10;
+        let btns = '';
+        if (uA < uB && !state.borrowedSub) {
+          btns += `
+            <button onclick="doBorrowSub()" class="btn-25d btn-amber animate-magic px-5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2">
+              <span>💥</span> ¡Romper decena!
+            </button>
+          `;
+        } else {
+          btns += `
+            <button onclick="toggleSubVisual7()" class="btn-25d btn-teal px-5 rounded-2xl font-extrabold text-sm sm:text-base flex items-center gap-2">
+              <span>${state.subAnimDone ? '↩️' : '✂️'}</span> ${state.subAnimDone ? 'Mostrar todo' : `Tachar ${state.b}`}
+            </button>
+          `;
+        }
+        footer.innerHTML = btns;
+      } else if (state.tab === 'mul') {
+        footer.innerHTML = `
+          <button onclick="rotateMatrix()" class="btn-25d btn-indigo px-5 rounded-2xl font-extrabold text-sm sm:text-base flex items-center gap-2">
+            <span>🔄</span> Girar 90° (ver que es igual)
+          </button>
+        `;
+      }
+    }
+
+    function renderRightPanel() {
+      const toggle = document.getElementById('input-mode-toggle');
+      const hintBtn = document.getElementById('btn-hint');
+
+      if (state.tab === 'mul' && state.mulMode === 'explore') {
+        toggle.classList.add('hidden');
+        hintBtn.classList.add('invisible');
+      } else {
+        toggle.classList.remove('hidden');
+        hintBtn.classList.remove('invisible');
+      }
+
+      const bChoices = document.getElementById('btn-mode-choices');
+      const bKeypad = document.getElementById('btn-mode-keypad');
+      bChoices.className = `px-3 py-1.5 rounded-lg transition-all ${state.inputMode === 'choices' ? 'bg-white shadow-sm text-[#2D3142]' : 'text-[#6B7280]'}`;
+      bKeypad.className = `px-3 py-1.5 rounded-lg transition-all ${state.inputMode === 'keypad' ? 'bg-white shadow-sm text-[#2D3142]' : 'text-[#6B7280]'}`;
+
+      renderEquation();
+      renderAnswerZone();
+    }
+
+    function renderEquation() {
+      const eq = document.getElementById('equation-display');
+
+      if (state.tab === 'mul' && state.mulMode === 'explore') {
+        const r = state.mulRotated ? state.exploreCols : state.exploreRows;
+        const c = state.mulRotated ? state.exploreRows : state.exploreCols;
+        eq.innerHTML = `
+          <div class="text-4xl sm:text-5xl font-black tracking-tight flex items-center justify-center gap-3">
+            <span class="text-[#5E60CE]">${r}</span>
+            <span class="text-[#9CA3AF]">×</span>
+            <span class="text-[#2EC4B6]">${c}</span>
+            <span class="text-[#9CA3AF]">=</span>
+            <span class="px-4 py-1 rounded-2xl bg-[#FFF6D6] text-[#D97706] border-2 border-[#FFD166]">${r * c}</span>
+          </div>
+        `;
+        return;
+      }
+
+      const opSymbol = state.tab === 'add' ? '+' : (state.tab === 'sub' ? '−' : '×');
+      const leftVal = (state.tab === 'mul' && state.mulRotated) ? state.b : state.a;
+      const rightVal = (state.tab === 'mul' && state.mulRotated) ? state.a : state.b;
+
+      const shownAns = state.solved
+        ? `<span class="px-4 py-1 rounded-2xl bg-[#D8F3DC] text-[#2D6A4F] border-2 border-[#52B788] animate-pop">${state.answer}</span>`
+        : (state.inputMode === 'keypad' && state.keypadValue !== ''
+            ? `<span class="px-4 py-1 rounded-2xl bg-[#EEF0FF] text-[#5E60CE] border-2 border-[#5E60CE]">${state.keypadValue}</span>`
+            : `<span class="px-4 py-1 rounded-2xl bg-[#F4EFE3] text-[#9CA3AF] border-2 border-dashed border-[#D8CEB6]">?</span>`);
+
+      eq.innerHTML = `
+        <div class="text-4xl sm:text-5xl font-black tracking-tight flex items-center justify-center gap-2 sm:gap-3">
+          <span class="text-[#FF6B6B]">${leftVal}</span>
+          <span class="text-[#6B7280]">${opSymbol}</span>
+          <span class="text-[#2EC4B6]">${rightVal}</span>
+          <span class="text-[#6B7280]">=</span>
+          ${shownAns}
+        </div>
+      `;
+    }
+
+    function renderAnswerZone() {
+      const zone = document.getElementById('answer-zone');
+
+      /* Controles grandes en modo Explorar Libre */
+      if (state.tab === 'mul' && state.mulMode === 'explore') {
+        const max = state.profile === '5' ? 5 : 9;
+        zone.innerHTML = `
+          <div class="flex flex-col gap-3 max-w-sm w-full mx-auto">
+            <div class="flex items-center justify-between bg-[#F4EFE3] p-3 rounded-2xl border border-[#E5DEC9]">
+              <span class="font-black text-[#5E60CE] text-lg">Filas</span>
+              <div class="flex items-center gap-3">
+                <button onclick="updateExplore(${state.exploreRows - 1}, ${state.exploreCols})" class="btn-25d btn-neutral w-14 h-14 rounded-2xl text-2xl font-black">−</button>
+                <span class="text-2xl font-black w-8 text-center">${state.exploreRows}</span>
+                <button onclick="updateExplore(${state.exploreRows + 1}, ${state.exploreCols})" class="btn-25d btn-indigo w-14 h-14 rounded-2xl text-2xl font-black">+</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-[#F4EFE3] p-3 rounded-2xl border border-[#E5DEC9]">
+              <span class="font-black text-[#1E968B] text-lg">Columnas</span>
+              <div class="flex items-center gap-3">
+                <button onclick="updateExplore(${state.exploreRows}, ${state.exploreCols - 1})" class="btn-25d btn-neutral w-14 h-14 rounded-2xl text-2xl font-black">−</button>
+                <span class="text-2xl font-black w-8 text-center">${state.exploreCols}</span>
+                <button onclick="updateExplore(${state.exploreRows}, ${state.exploreCols + 1})" class="btn-25d btn-teal w-14 h-14 rounded-2xl text-2xl font-black">+</button>
+              </div>
+            </div>
+            <p class="text-center text-xs font-bold text-[#6B7280]">Máximo ${max} × ${max} en este perfil</p>
+          </div>
+        `;
+        return;
+      }
+
+      /* 4 Opciones grandes */
+      if (state.inputMode === 'choices') {
+        const colors = ['btn-coral', 'btn-teal', 'btn-amber', 'btn-indigo'];
+        zone.innerHTML = `
+          <div class="grid grid-cols-2 gap-3 max-w-sm w-full mx-auto">
+            ${state.choices.map((c, idx) => `
+              <button onclick="checkAnswer(${c}, this)"
+                class="btn-25d ${colors[idx % 4]} rounded-3xl text-3xl sm:text-4xl font-black py-4 sm:py-5">
+                ${c}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        /* Teclado numérico grande táctil */
+        const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'];
+        zone.innerHTML = `
+          <div class="grid grid-cols-3 gap-2 max-w-xs w-full mx-auto">
+            ${keys.map(k => {
+              if (k === 'del') {
+                return `<button onclick="pressKey('del')" class="btn-25d btn-neutral rounded-2xl text-xl font-black">⌫</button>`;
+              }
+              if (k === 'ok') {
+                return `<button id="btn-keypad-ok" onclick="pressKey('ok')" class="btn-25d btn-mint rounded-2xl text-xl font-black">✓</button>`;
+              }
+              return `<button onclick="pressKey(${k})" class="btn-25d btn-neutral rounded-2xl text-2xl font-black">${k}</button>`;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+
+    /* =====================================================================
+       9. MODAL DE VITRINA DE LOGROS
+       ===================================================================== */
+    function openTrophyModal() {
+      const prof = state.progress[state.profile];
+      document.getElementById('trophy-title').textContent =
+        state.profile === '5' ? 'Logros de Peque (5 años)' : 'Logros de Mayor (7 años)';
+
+      const grid = document.getElementById('trophy-grid');
+      grid.innerHTML = ACHIEVEMENTS.map(a => {
+        const unlocked = prof.stars >= a.stars;
+        return `
+          <div class="p-3 rounded-2xl border-2 text-center flex flex-col items-center gap-1 ${
+            unlocked ? 'bg-[#FFF6D6] border-[#FFD166]' : 'bg-[#F4EFE3] border-[#E5DEC9] opacity-50 grayscale'
+          }">
+            <span class="text-3xl">${a.icon}</span>
+            <span class="text-xs font-black text-[#2D3142] leading-tight">${a.name}</span>
+            <span class="text-[11px] font-bold text-[#8A5A00]">${a.stars} ⭐</span>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('trophy-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      SoundFX.pop(5);
+    }
+
+    function closeTrophyModal() {
+      const modal = document.getElementById('trophy-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* =====================================================================
+       10. INICIALIZACIÓN
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      newChallenge();
+    });
+  </script>
+</body>
+</html>
