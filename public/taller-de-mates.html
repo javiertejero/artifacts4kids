@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#FAF6EE" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -60,8 +60,8 @@
 
     @media (min-width: 1024px) {
       html, body {
-        height: 100dvh;
-        overflow: hidden;
+        min-height: 100dvh;
+        overflow-y: auto;
       }
     }
 
@@ -248,7 +248,7 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="flex flex-col min-h-[100dvh] lg:h-[100dvh] w-full overflow-x-hidden lg:overflow-hidden select-none">
+<body class="flex flex-col min-h-[100dvh] lg:min-h-[100dvh] w-full overflow-x-hidden lg:overflow-y-auto select-none">
 
   <!-- Canvas de confeti superpuesto -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
@@ -319,17 +319,17 @@
   </nav>
 
   <!-- ÁREA PRINCIPAL (Adaptativa sin scroll en tablet) -->
-  <main class="flex-1 min-h-0 px-3 pb-3 pt-1 flex flex-col lg:flex-row gap-3 lg:overflow-hidden max-w-7xl w-full mx-auto">
+  <main class="flex-1 min-h-0 px-3 pb-3 pt-1 flex flex-col lg:flex-row gap-3 lg:overflow-y-auto max-w-7xl w-full mx-auto">
 
     <!-- PANEL IZQUIERDO: ZONA VISUAL MANIPULABLE -->
-    <section class="flex-[1.35] min-h-0 bg-white rounded-3xl border-2 border-[#E8DEC8] shadow-sm p-3 sm:p-4 flex flex-col justify-between lg:overflow-hidden relative">
+    <section class="flex-[1.35] min-h-0 bg-white rounded-3xl border-2 border-[#E8DEC8] shadow-sm p-3 sm:p-4 flex flex-col justify-between lg:overflow-y-auto relative">
       <!-- Barra contextual superior del taller -->
       <div id="visual-toolbar" class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-2">
         <!-- Se rellena dinámicamente según modo y perfil -->
       </div>
 
       <!-- Lienzo interactivo de bloques -->
-      <div id="visual-stage" class="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 lg:overflow-hidden">
+      <div id="visual-stage" class="flex-1 min-h-0 flex flex-col items-center justify-center gap-3 lg:overflow-y-auto">
         <!-- Bloques Ten-Frame, Base-10 o Matriz -->
       </div>
 
@@ -340,7 +340,7 @@
     </section>
 
     <!-- PANEL DERECHO: OPERACIÓN Y RESPUESTA -->
-    <section class="flex-1 min-h-0 bg-white rounded-3xl border-2 border-[#E8DEC8] shadow-sm p-3 sm:p-4 flex flex-col justify-between lg:overflow-hidden">
+    <section class="flex-1 min-h-0 bg-white rounded-3xl border-2 border-[#E8DEC8] shadow-sm p-3 sm:p-4 flex flex-col justify-between lg:overflow-y-auto">
       <!-- Cabecera de la operación -->
       <div class="shrink-0 flex items-center justify-between gap-2">
         <button id="btn-hint" onclick="triggerHint()"
