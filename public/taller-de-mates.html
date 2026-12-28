@@ -584,6 +584,26 @@
       hintRunning: false
     };
 
+    let hintIntervalId = null;
+    let nextChallengeTimeoutId = null;
+    let rotateTimeoutId = null;
+
+    function clearActiveTimers() {
+      if (hintIntervalId !== null) {
+        clearInterval(hintIntervalId);
+        hintIntervalId = null;
+      }
+      if (nextChallengeTimeoutId !== null) {
+        clearTimeout(nextChallengeTimeoutId);
+        nextChallengeTimeoutId = null;
+      }
+      if (rotateTimeoutId !== null) {
+        clearTimeout(rotateTimeoutId);
+        rotateTimeoutId = null;
+      }
+      state.hintRunning = false;
+    }
+
     /* =====================================================================
        4. GENERACIÓN DE RETOS PEDAGÓGICOS
        ===================================================================== */
@@ -607,6 +627,7 @@
     }
 
     function newChallenge() {
+      clearActiveTimers();
       state.solved = false;
       state.keypadValue = '';
       state.countedBlocks = [];
@@ -707,6 +728,7 @@
     }
 
     function setMulMode(mode) {
+      clearActiveTimers();
       state.mulMode = mode;
       state.mulRotated = false;
       SoundFX.pop(5);
@@ -739,6 +761,11 @@
       if (isNaN(num)) return;
 
       if (num === state.answer) {
+        if (hintIntervalId !== null) {
+          clearInterval(hintIntervalId);
+          hintIntervalId = null;
+        }
+        state.hintRunning = false;
         state.solved = true;
         const prof = state.progress[state.profile];
         prof.stars += 1;
@@ -758,7 +785,12 @@
         }
 
         renderEquation();
-        setTimeout(() => {
+        if (nextChallengeTimeoutId !== null) {
+          clearTimeout(nextChallengeTimeoutId);
+          nextChallengeTimeoutId = null;
+        }
+        nextChallengeTimeoutId = setTimeout(() => {
+          nextChallengeTimeoutId = null;
           if (state.solved) newChallenge();
         }, 1650);
       } else {
@@ -823,14 +855,19 @@
 
     function animateSub5() {
       if (state.hintRunning) return;
+      if (hintIntervalId !== null) {
+        clearInterval(hintIntervalId);
+        hintIntervalId = null;
+      }
       state.hintRunning = true;
       state.removedBlocks = new Set();
       renderVisualStage();
 
       let step = 0;
-      const interval = setInterval(() => {
+      hintIntervalId = setInterval(() => {
         if (step >= state.b) {
-          clearInterval(interval);
+          clearInterval(hintIntervalId);
+          hintIntervalId = null;
           state.hintRunning = false;
           setFeedback(`Quitamos ${state.b} y quedan ${state.answer} bloques.`, 'text-[#1E968B]');
           return;
@@ -870,9 +907,14 @@
     function rotateMatrix() {
       const wrap = document.getElementById('matrix-wrapper');
       SoundFX.magic();
+      if (rotateTimeoutId !== null) {
+        clearTimeout(rotateTimeoutId);
+        rotateTimeoutId = null;
+      }
       if (wrap) {
         wrap.classList.add('matrix-rotating');
-        setTimeout(() => {
+        rotateTimeoutId = setTimeout(() => {
+          rotateTimeoutId = null;
           state.mulRotated = !state.mulRotated;
           renderVisualStage();
           renderEquation();
@@ -897,14 +939,19 @@
       if (state.hintRunning) return;
 
       if (state.tab === 'add' && state.profile === '5') {
+        if (hintIntervalId !== null) {
+          clearInterval(hintIntervalId);
+          hintIntervalId = null;
+        }
         state.hintRunning = true;
         state.countedBlocks = [];
         renderVisualStage();
         let i = 0;
         const total = state.a + state.b;
-        const timer = setInterval(() => {
+        hintIntervalId = setInterval(() => {
           if (i >= total) {
-            clearInterval(timer);
+            clearInterval(hintIntervalId);
+            hintIntervalId = null;
             state.hintRunning = false;
             setFeedback(`¡Son ${total} bloques en total!`, 'text-[#1E968B]');
             return;
