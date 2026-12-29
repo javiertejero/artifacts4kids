@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#FAF6EE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Fábrica de Bloques 3D" />
+  <meta name="description" content="Minijuego interactivo en 3D con Three.js para descubrir la multiplicación de tres factores, pisos de bloques y cubos perfectos para niñas de 5 y 8 años." />
+  <meta property="og:title" content="🧊 Fábrica de Bloques 3D" />
+  <meta property="og:description" content="Construye, separa pisos y gira estructuras 3D para comprender la multiplicación jugando." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>" />
+  <title>Fábrica de Bloques 3D · Talleres y Juegos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-warm: #FAF6EE;
+      --card-bg: #FFFFFF;
+      --ink: #2D3142;
+      --muted: #5A6275;
+      --border: #E8DEC8;
+      --surface-soft: #F4EFE3;
+
+      --coral: #FF6B6B;
+      --coral-dark: #D94848;
+      --coral-soft: #FFE8E8;
+
+      --teal: #2EC4B6;
+      --teal-dark: #1E968B;
+      --teal-soft: #E6FAF8;
+
+      --amber: #FFB703;
+      --amber-dark: #D99600;
+      --amber-soft: #FFF6D6;
+
+      --indigo: #5E60CE;
+      --indigo-dark: #4345A8;
+      --indigo-soft: #EEF0FF;
+
+      --mint: #52B788;
+      --mint-dark: #3A8F67;
+      --mint-soft: #D8F3DC;
+
+      --target-size: 44px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-block-size: 100dvh;
+      font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-warm);
+      background-image: radial-gradient(#E8DEC8 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink);
+      overflow-wrap: break-word;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+      margin: 0;
+    }
+
+    p {
+      text-wrap: pretty;
+      margin: 0;
+    }
+
+    button, a.nav-pill {
+      font-family: inherit;
+      min-block-size: var(--target-size);
+      min-inline-size: var(--target-size);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--indigo);
+      outline-offset: 2px;
+    }
+
+    /* Confeti superpuesto */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Barra superior */
+    .top-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 0.5rem 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0 0.75rem;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid #E5DEC9;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .home-link:hover {
+      background: #ECE4D0;
+    }
+
+    .home-link:active {
+      transform: scale(0.96);
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--indigo);
+      box-shadow: 0 3px 0 var(--indigo-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      color: #fff;
+    }
+
+    .brand-title {
+      font-size: clamp(1rem, 0.85rem + 0.8vw, 1.25rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .brand-title {
+        display: block;
+      }
+    }
+
+    .profile-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--surface-soft);
+      padding: 0.25rem;
+      border-radius: 16px;
+      border: 1.5px solid #E5DEC9;
+    }
+
+    .profile-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 0.85rem;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .profile-btn.active-5 {
+      background: var(--coral);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--coral-dark);
+    }
+
+    .profile-btn.active-8 {
+      background: var(--teal);
+      color: #fff;
+      box-shadow: 0 2px 0 var(--teal-dark);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .trophy-trigger {
+      padding: 0 0.75rem;
+      border-radius: 16px;
+      background: var(--amber-soft);
+      border: 2px solid #FFD166;
+      color: #8A5A00;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.1s ease;
+    }
+
+    .trophy-trigger:active, .sound-btn:active {
+      transform: scale(0.95);
+    }
+
+    .streak-pill {
+      display: none;
+      align-items: center;
+      font-size: 0.75rem;
+      background: var(--amber);
+      color: #3D2B00;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      margin-left: 0.15rem;
+    }
+
+    @media (min-width: 640px) {
+      .streak-pill {
+        display: inline-flex;
+      }
+    }
+
+    .sound-btn {
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 2px solid #E5DEC9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      padding: 0;
+    }
+
+    /* Pestañas de modo */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.85rem 0.2rem;
+    }
+
+    /* Botones 2.5D táctiles */
+    .btn-25d {
+      border: none;
+      border-radius: 18px;
+      font-weight: 900;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-block-size: 46px;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.96rem;
+    }
+
+    .btn-25d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    .btn-25d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-coral { background: var(--coral); color: #fff; box-shadow: 0 4px 0 var(--coral-dark); }
+    .btn-coral:active:not(:disabled) { box-shadow: 0 1px 0 var(--coral-dark); }
+
+    .btn-teal { background: var(--teal); color: #fff; box-shadow: 0 4px 0 var(--teal-dark); }
+    .btn-teal:active:not(:disabled) { box-shadow: 0 1px 0 var(--teal-dark); }
+
+    .btn-amber { background: var(--amber); color: #3D2B00; box-shadow: 0 4px 0 var(--amber-dark); }
+    .btn-amber:active:not(:disabled) { box-shadow: 0 1px 0 var(--amber-dark); }
+
+    .btn-indigo { background: var(--indigo); color: #fff; box-shadow: 0 4px 0 var(--indigo-dark); }
+    .btn-indigo:active:not(:disabled) { box-shadow: 0 1px 0 var(--indigo-dark); }
+
+    .btn-mint { background: var(--mint); color: #fff; box-shadow: 0 4px 0 var(--mint-dark); }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 1px 0 var(--mint-dark); }
+
+    .btn-neutral {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 2px solid #E5DEC9;
+      box-shadow: 0 4px 0 #D8CEB6;
+    }
+    .btn-neutral:active:not(:disabled) { box-shadow: 0 1px 0 #D8CEB6; }
+
+    .tab-btn {
+      flex: 1 1 140px;
+      max-inline-size: 230px;
+      min-block-size: 46px;
+      font-size: clamp(0.9rem, 0.84rem + 0.35vw, 1.04rem);
+    }
+
+    /* Layout principal */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-inline-size: 1280px;
+      margin: 0 auto;
+      padding: 0.3rem 0.85rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        flex-direction: row;
+        align-items: stretch;
+      }
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 5px 0 #E5DBC5;
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    .stage-panel {
+      flex: 1.38;
+    }
+
+    .control-panel {
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    /* Barra superior del lienzo 3D */
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .stage-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .pill-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .pill-soft { background: var(--surface-soft); color: var(--muted); border: 1.5px solid #E5DEC9; }
+    .pill-gold { background: linear-gradient(135deg, #FFF3B0 0%, #FFE066 100%); color: #6E4700; border: 2px solid #F59E0B; font-weight: 900; }
+    .pill-count { background: var(--indigo-soft); color: var(--indigo-dark); border: 1.5px solid #C7C9FF; }
+
+    .segmented-box {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 0.2rem;
+      border-radius: 13px;
+      border: 1.5px solid #E5DEC9;
+      gap: 0.2rem;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 10px;
+      min-block-size: 36px;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Contenedor WebGL Three.js */
+    .canvas-shell {
+      position: relative;
+      flex: 1;
+      min-block-size: clamp(255px, 42dvh, 385px);
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 35%, #FFFDF8 0%, #F2E9D5 100%);
+      border: 2px solid #EADFC8;
+      overflow: hidden;
+    }
+
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #three-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Superposiciones ligeras sobre el canvas 3D */
+    .canvas-overlay-top {
+      position: absolute;
+      top: 0.55rem;
+      left: 0.55rem;
+      right: 0.55rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.4rem;
+      pointer-events: none;
+    }
+
+    .canvas-overlay-top > * {
+      pointer-events: auto;
+    }
+
+    .mini-cam-btn {
+      border: 1.5px solid #E2D6BC;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(4px);
+      border-radius: 12px;
+      padding: 0.22rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      min-block-size: 38px;
+      box-shadow: 0 2px 0 #DFD3B9;
+    }
+
+    .mini-cam-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .canvas-legend {
+      position: absolute;
+      bottom: 0.5rem;
+      left: 0.6rem;
+      right: 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+      pointer-events: none;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #6B6252;
+    }
+
+    .canvas-tip {
+      background: rgba(255, 255, 255, 0.86);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid #E5DEC9;
+    }
+
+    /* Botonera mágica bajo la escena 3D */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .btn-stage-tool {
+      min-block-size: 44px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.86rem;
+      border-radius: 14px;
+    }
+
+    /* Panel derecho */
+    .control-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .hint-btn {
+      padding: 0 0.85rem;
+      border-radius: 15px;
+      background: var(--amber-soft);
+      border: 2px solid #FFD166;
+      color: #8A5A00;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .hint-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Tarjeta de encargo / ecuación */
+    .mission-box {
+      background: var(--surface-soft);
+      border: 2px solid #E5DEC9;
+      border-radius: 18px;
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .dim-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .dim-chip {
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 0.18rem 0.6rem;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .dim-largo { background: var(--coral-soft); color: #B83232; }
+    .dim-ancho { background: var(--teal-soft); color: #14746B; }
+    .dim-pisos { background: var(--indigo-soft); color: #3F419E; }
+
+    .equation-row {
+      font-size: clamp(1.55rem, 1.2rem + 1.6vw, 2.25rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      line-height: 1.15;
+    }
+
+    .eq-paren { color: #9CA3AF; font-weight: 800; }
+    .eq-op { color: #6B7280; }
+    .eq-a { color: var(--coral-dark); }
+    .eq-b { color: var(--teal-dark); }
+    .eq-c { color: var(--indigo); }
+
+    .eq-ans {
+      padding: 0.08rem 0.68rem;
+      border-radius: 14px;
+      min-inline-size: 2.2ch;
+      display: inline-block;
+    }
+
+    .eq-ans-empty {
+      background: #FFF;
+      color: #9CA3AF;
+      border: 2px dashed #D8CEB6;
+    }
+
+    .eq-ans-typing {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 2px solid var(--indigo);
+    }
+
+    .eq-ans-solved {
+      background: var(--mint-soft);
+      color: #1F5E3B;
+      border: 2px solid var(--mint);
+    }
+
+    .eq-ans-gold {
+      background: var(--amber-soft);
+      color: #9A5B00;
+      border: 2px solid var(--amber);
+    }
+
+    .layer-helper {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: #FFFFFF;
+      border: 1.5px solid #E5DEC9;
+      border-radius: 11px;
+      padding: 0.26rem 0.6rem;
+    }
+
+    .feedback-banner {
+      min-block-size: 1.45rem;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.2rem;
+    }
+
+    .feedback-teal { color: var(--teal-dark); }
+    .feedback-amber { color: #B45309; }
+    .feedback-indigo { color: var(--indigo); }
+
+    /* Zona de respuesta y controles */
+    .answer-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      max-inline-size: 350px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .choice-btn {
+      font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+      padding: 0.65rem 0.5rem;
+      border-radius: 20px;
+      min-block-size: 62px;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.38rem;
+      max-inline-size: 300px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .key-btn {
+      font-size: 1.3rem;
+      min-block-size: 46px;
+      border-radius: 14px;
+    }
+
+    /* Controles de dimensiones (+/-) para Constructor y Laboratorio */
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      max-inline-size: 390px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .dim-control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--surface-soft);
+      padding: 0.35rem 0.6rem;
+      border-radius: 16px;
+      border: 1.5px solid #E5DEC9;
+    }
+
+    .dim-label {
+      display: flex;
+      flex-direction: column;
+      font-weight: 900;
+      font-size: 0.92rem;
+      line-height: 1.15;
+    }
+
+    .dim-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stepper-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      min-block-size: 44px;
+      padding: 0;
+      border-radius: 13px;
+      font-size: 1.35rem;
+    }
+
+    .stepper-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      min-inline-size: 1.5ch;
+      text-align: center;
+    }
+
+    /* Barra de colección de Cubos Perfectos en Laboratorio */
+    .cubes-bar {
+      background: #FFFDF7;
+      border: 2px solid #F3E5AB;
+      border-radius: 18px;
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      max-inline-size: 390px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .cubes-bar-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #8A5A00;
+      text-align: center;
+    }
+
+    .cubes-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.38rem;
+    }
+
+    .cube-chip {
+      border: 1.5px solid #E5DEC9;
+      background: var(--surface-soft);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 0.22rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 900;
+      min-block-size: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .cube-chip.unlocked {
+      background: var(--amber-soft);
+      border-color: #F59E0B;
+      color: #784700;
+    }
+
+    /* Modal nativo <dialog> siguiendo Modern Web Guidance */
+    dialog#trophy-dialog {
+      border: 4px solid #FFD166;
+      border-radius: 28px;
+      padding: 1.25rem;
+      max-inline-size: 460px;
+      width: calc(100% - 2rem);
+      background: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog#trophy-dialog[open] {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: rgba(25, 28, 38, 0.48);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .dialog-close-x {
+      border: none;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      width: 44px;
+      height: 44px;
+    }
+
+    .trophy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin: 0.75rem 0;
+    }
+
+    .trophy-card {
+      padding: 0.65rem 0.4rem;
+      border-radius: 16px;
+      border: 2px solid #E5DEC9;
+      background: var(--surface-soft);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .trophy-card.unlocked {
+      background: var(--amber-soft);
+      border-color: #FFD166;
+    }
+
+    .trophy-card.locked {
+      opacity: 0.48;
+      filter: grayscale(1);
+    }
+
+    /* Animaciones */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.42s ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      75% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 183, 3, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 183, 3, 0); }
+    }
+
+    .pulse-gold {
+      animation: pulseGold 1.6s infinite;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- CABECERA -->
+  <header class="top-header">
+    <div class="brand-group">
+      <a href="./index.html" class="home-link nav-pill" aria-label="Volver a Talleres y Juegos">
+        <span aria-hidden="true">🏠</span>
+        <span>Talleres</span>
+      </a>
+      <div class="brand-logo" aria-hidden="true">🧊</div>
+      <h1 class="brand-title">Fábrica de Bloques 3D</h1>
+    </div>
+
+    <!-- Selector de perfil: 5 y 8 años -->
+    <div class="profile-switcher" role="group" aria-label="Elegir edad">
+      <button type="button" id="btn-profile-5" class="profile-btn active-5">
+        <span aria-hidden="true">🦋</span>
+        <span>5 años</span>
+      </button>
+      <button type="button" id="btn-profile-8" class="profile-btn">
+        <span aria-hidden="true">🚀</span>
+        <span>8 años</span>
+      </button>
+    </div>
+
+    <!-- Estrellas, vitrina y sonido -->
+    <div class="header-actions">
+      <button type="button" id="btn-open-trophy" class="trophy-trigger" aria-label="Abrir vitrina de logros y cubos mágicos">
+        <span aria-hidden="true">⭐</span>
+        <span id="star-count">0</span>
+        <span id="streak-badge" class="streak-pill">🔥 0/5</span>
+      </button>
+
+      <button type="button" id="btn-sound" class="sound-btn" aria-label="Activar o silenciar sonido">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- PESTAÑAS DE LOS 3 MODOS -->
+  <nav class="mode-tabs" aria-label="Modos de juego">
+    <button type="button" id="tab-challenge" class="btn-25d tab-btn btn-coral">
+      <span aria-hidden="true">🎯</span>
+      <span>Retos 3D</span>
+    </button>
+    <button type="button" id="tab-builder" class="btn-25d tab-btn btn-neutral">
+      <span aria-hidden="true">🏗️</span>
+      <span>Constructor</span>
+    </button>
+    <button type="button" id="tab-lab" class="btn-25d tab-btn btn-neutral">
+      <span aria-hidden="true">🧪</span>
+      <span>Laboratorio 3D</span>
+    </button>
+  </nav>
+
+  <!-- ÁREA DE TRABAJO -->
+  <main class="workspace">
+    <!-- PANEL IZQUIERDO: ESCENA 3D THREE.JS -->
+    <section class="panel-card stage-panel" aria-label="Escenario tridimensional de bloques">
+      <div id="stage-toolbar" class="stage-toolbar">
+        <!-- Rellenado dinámicamente -->
+      </div>
+
+      <div id="canvas-shell" class="canvas-shell">
+        <canvas id="three-canvas" aria-label="Estructura de bloques en 3D. Arrastra para girar o toca bloques para contarlos."></canvas>
+
+        <div class="canvas-overlay-top">
+          <div id="perfect-cube-pill"></div>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" id="btn-reset-count" class="mini-cam-btn" style="display:none;">
+              🔄 Borrar conteo
+            </button>
+            <button type="button" id="btn-reset-cam" class="mini-cam-btn" aria-label="Centrar cámara 3D">
+              🎯 Centrar
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-legend" aria-hidden="true">
+          <span class="canvas-tip">🖐️ Arrastra para girar · 👆 Toca un bloque para contar</span>
+        </div>
+      </div>
+
+      <!-- Botones de manipulación espacial (evidencia didáctica: capas, 1D-2D-3D, rotación) -->
+      <div class="stage-footer">
+        <button type="button" id="btn-explode" class="btn-25d btn-amber btn-stage-tool">
+          <span aria-hidden="true">🥞</span>
+          <span id="label-explode">Separar pisos</span>
+        </button>
+        <button type="button" id="btn-build-anim" class="btn-25d btn-teal btn-stage-tool">
+          <span aria-hidden="true">🎬</span>
+          <span>1D → 2D → 3D</span>
+        </button>
+        <button type="button" id="btn-flip-box" class="btn-25d btn-indigo btn-stage-tool">
+          <span aria-hidden="true">🔄</span>
+          <span>Voltear caja</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: OPERACIÓN, ENCARGO Y CONTROLES -->
+    <section class="panel-card control-panel" aria-label="Panel de operaciones y controles">
+      <div class="control-top">
+        <button type="button" id="btn-hint" class="hint-btn">
+          <span aria-hidden="true">💡</span>
+          <span>Pista</span>
+        </button>
+
+        <div id="input-mode-toggle" class="segmented-box" role="group" aria-label="Modo de respuesta">
+          <button type="button" id="btn-mode-choices" class="seg-btn active">4 Opciones</button>
+          <button type="button" id="btn-mode-keypad" class="seg-btn">Teclado</button>
+        </div>
+      </div>
+
+      <div id="mission-box" class="mission-box">
+        <!-- Ecuación o encargo -->
+      </div>
+
+      <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite"></div>
+
+      <div id="answer-zone" class="answer-zone">
+        <!-- Opciones, teclado o controles +/- -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL NATIVO DE LOGROS Y CUBOS PERFECTOS -->
+  <dialog id="trophy-dialog" closedby="any" aria-labelledby="trophy-dialog-title">
+    <div class="dialog-header">
+      <h1 id="trophy-dialog-title" style="font-size:1.35rem; font-weight:900; display:flex; align-items:center; gap:0.4rem;">
+        <span aria-hidden="true">🏆</span>
+        <span id="trophy-title-text">Vitrina de Logros</span>
+      </h1>
+      <form method="dialog">
+        <button type="submit" class="dialog-close-x" aria-label="Cerrar vitrina">✕</button>
+      </form>
+    </div>
+    <p style="font-size:0.88rem; font-weight:700; color:var(--muted);">
+      ¡Suma estrellas resolviendo retos y descubre los Cubos Perfectos (largo = ancho = pisos)!
+    </p>
+
+    <div id="trophy-grid" class="trophy-grid"></div>
+
+    <div class="cubes-bar" style="margin-bottom:0.85rem;">
+      <div class="cubes-bar-title">👑 Colección de Cubos Perfectos (n × n × n)</div>
+      <div id="modal-cubes-slots" class="cubes-slots"></div>
+    </div>
+
+    <form method="dialog">
+      <button type="submit" autofocus class="btn-25d btn-amber" style="width:100%; font-size:1.05rem;">
+        ¡Seguir construyendo!
+      </button>
+    </form>
+  </dialog>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    /* =====================================================================
+       0. FALLBACK LIGHT-DISMISS PARA <dialog closedby="any"> (Safari)
+       ===================================================================== */
+    const trophyDialog = document.getElementById('trophy-dialog');
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      trophyDialog.addEventListener('click', (event) => {
+        if (event.target !== trophyDialog) return;
+        const rect = trophyDialog.getBoundingClientRect();
+        const inside = (
+          rect.top <= event.clientY &&
+          event.clientY <= rect.top + rect.height &&
+          rect.left <= event.clientX &&
+          event.clientX <= rect.left + rect.width
+        );
+        if (!inside) trophyDialog.close();
+      });
+    }
+
+    /* =====================================================================
+       1. SINTETIZADOR WEB AUDIO (Coherente con Taller de Mates + arpegio cubo)
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function init() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+        if (!enabled) return;
+        init();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.025);
+      }
+
+      return {
+        toggle: () => { enabled = !enabled; return enabled; },
+        pop: (step = 0) => {
+          const scale = [330, 370, 415, 440, 494, 554, 587, 659, 740, 830, 880, 988];
+          playTone(scale[Math.abs(step) % scale.length], 0.11, 'triangle', 0.15);
+        },
+        layerChord: (floorIdx = 0) => {
+          const roots = [261.63, 293.66, 329.63, 392.0, 440.0];
+          const base = roots[floorIdx % roots.length];
+          playTone(base, 0.18, 'triangle', 0.13, 0);
+          playTone(base * 1.25, 0.18, 'sine', 0.11, 0.04);
+        },
+        magic: () => {
+          playTone(523.25, 0.12, 'sine', 0.12, 0);
+          playTone(659.25, 0.12, 'sine', 0.12, 0.07);
+          playTone(783.99, 0.18, 'sine', 0.14, 0.14);
+        },
+        perfectCube: () => {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+            playTone(f, 0.28, 'sine', 0.13, i * 0.065);
+          });
+        },
+        success: () => {
+          playTone(523.25, 0.18, 'triangle', 0.14, 0);
+          playTone(659.25, 0.18, 'triangle', 0.14, 0.08);
+          playTone(783.99, 0.22, 'triangle', 0.14, 0.16);
+          playTone(1046.5, 0.35, 'sine', 0.16, 0.24);
+        },
+        streak: () => {
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            playTone(f, 0.22, 'triangle', 0.14, i * 0.08);
+          });
+        },
+        gentleRetry: () => {
+          playTone(280, 0.14, 'sine', 0.1, 0);
+          playTone(240, 0.18, 'sine', 0.09, 0.1);
+        }
+      };
+    })();
+
+    /* =====================================================================
+       2. CONFETI LIGERO EN CANVAS 2D
+       ===================================================================== */
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launch(count = 50, golden = false) {
+        const colors = golden
+          ? ['#FFB703', '#FFD166', '#F59E0B', '#FFF3B0', '#5E60CE', '#2EC4B6']
+          : ['#FF6B6B', '#2EC4B6', '#FFB703', '#5E60CE', '#52B788', '#F78FB3'];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.34,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 11 - 4,
+            size: Math.random() * 8 + 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.24,
+            life: 1
+          });
+        }
+        if (!rafId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter(p => p.life > 0 && p.y < canvas.height + 30);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.rot += p.vrot;
+          p.life -= 0.014;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+        rafId = particles.length > 0 ? requestAnimationFrame(loop) : null;
+      }
+
+      return { launch };
+    })();
+
+    /* =====================================================================
+       3. GESTIÓN CENTRALIZADA DE TEMPORIZADORES
+       ===================================================================== */
+    const activeTimeouts = new Set();
+    const activeIntervals = new Set();
+
+    function setManagedTimeout(fn, ms) {
+      const id = setTimeout(() => {
+        activeTimeouts.delete(id);
+        fn();
+      }, ms);
+      activeTimeouts.add(id);
+      return id;
+    }
+
+    function setManagedInterval(fn, ms) {
+      const id = setInterval(fn, ms);
+      activeIntervals.add(id);
+      return id;
+    }
+
+    function clearActiveTimers() {
+      for (const id of activeTimeouts) clearTimeout(id);
+      for (const id of activeIntervals) clearInterval(id);
+      activeTimeouts.clear();
+      activeIntervals.clear();
+      state.animating = false;
+      state.focusSingleFloor = false;
+    }
+
+    /* =====================================================================
+       4. ESTADO Y PERSISTENCIA (Perfiles: 5 años y 8 años)
+       ===================================================================== */
+    const STORAGE_KEY = 'fabrica_bloques_3d_v1';
+
+    const ACHIEVEMENTS = [
+      { stars: 1,  icon: '🌱', name: 'Primera caja' },
+      { stars: 5,  icon: '🧱', name: 'Constructora' },
+      { stars: 12, icon: '🌈', name: 'Maestra de pisos' },
+      { stars: 22, icon: '🦄', name: 'Visión 3D' },
+      { stars: 35, icon: '🚀', name: 'Arquitecta Jefe' },
+      { stars: 50, icon: '👑', name: 'Genia Espacial' }
+    ];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed['5'] && parsed['8']) return parsed;
+        }
+      } catch (_) {}
+      return {
+        '5': { stars: 0, streak: 0, cubes: [] },
+        '8': { stars: 0, streak: 0, cubes: [] }
+      };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (_) {}
+    }
+
+    const state = {
+      profile: '5',           // '5' o '8'
+      mode: 'challenge',      // 'challenge' | 'builder' | 'lab'
+      maxVol5: 12,            // 12 o 27 para perfil 5 años
+      inputMode: 'choices',   // 'choices' | 'keypad'
+      progress: loadProgress(),
+
+      // Dimensiones activas en escena 3D: a (Largo X), b (Ancho Z), c (Pisos Y)
+      a: 2,
+      b: 2,
+      c: 2,
+
+      // Estado de Retos
+      answer: 8,
+      choices: [],
+      keypadValue: '',
+      solved: false,
+      hintStep: 0,
+
+      // Estado de Constructor por encargo
+      mission: null,          // { type: 'total'|'recipe'|'cube', targetTotal, reqA, reqB, reqC, minDim, text }
+
+      // Estado de Laboratorio 3D
+      labA: 2,
+      labB: 2,
+      labC: 2,
+
+      // Interacción espacial 3D
+      exploded: false,
+      focusSingleFloor: false,
+      countedIndices: [],
+      animating: false
+    };
+
+    /* =====================================================================
+       5. MOTOR THREE.JS (Bloques tipo LEGO/madera por capas + Raycasting)
+       ===================================================================== */
+    const FLOOR_PALETTE = [
+      0xFF6B6B, // Piso 1: Coral
+      0x2EC4B6, // Piso 2: Turquesa
+      0xFFB703, // Piso 3: Ámbar
+      0x5E60CE, // Piso 4: Índigo
+      0x52B788  // Piso 5: Menta
+    ];
+
+    const UNIT_XZ = 1.0;
+    const UNIT_Y = 0.84;
+
+    const canvasEl = document.getElementById('three-canvas');
+    const shellEl = document.getElementById('canvas-shell');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: canvasEl,
+      antialias: true,
+      alpha: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
+    camera.position.set(6.5, 5.8, 7.2);
+
+    const controls = new OrbitControls(camera, canvasEl);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+    controls.minDistance = 3.6;
+    controls.maxDistance = 22;
+    controls.minPolarAngle = 0.22;
+    controls.maxPolarAngle = Math.PI * 0.47;
+
+    // Iluminación cálida de estudio Montessori
+    const hemiLight = new THREE.HemisphereLight(0xFFFDF9, 0xE6D5B8, 1.15);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xFFF8EC, 1.35);
+    dirLight.position.set(7, 13, 8);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 35;
+    dirLight.shadow.camera.left = -8;
+    dirLight.shadow.camera.right = 8;
+    dirLight.shadow.camera.top = 8;
+    dirLight.shadow.camera.bottom = -8;
+    dirLight.shadow.bias = -0.0008;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0xDDE9FF, 0.42);
+    fillLight.position.set(-7, 5, -6);
+    scene.add(fillLight);
+
+    // Grupo raíz que contiene el tapete y los bloques
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    const structureGroup = new THREE.Group();
+    worldGroup.add(structureGroup);
+
+    // Geometrías y materiales compartidos (0 fugas de memoria WebGL)
+    const sharedBoxGeo = new RoundedBoxGeometry(0.88, 0.76, 0.88, 4, 0.11);
+    const sharedStudGeo = new THREE.CylinderGeometry(0.23, 0.24, 0.13, 20);
+    const countedOutlineMat = new THREE.MeshStandardMaterial({
+      color: 0xFFF3B0,
+      emissive: 0xFFB703,
+      emissiveIntensity: 0.35,
+      roughness: 0.28,
+      metalness: 0.05
+    });
+
+    const floorMaterials = FLOOR_PALETTE.map((hex) => new THREE.MeshStandardMaterial({
+      color: hex,
+      roughness: 0.32,
+      metalness: 0.04
+    }));
+
+    const ghostFloorMaterials = FLOOR_PALETTE.map((hex) => new THREE.MeshStandardMaterial({
+      color: hex,
+      roughness: 0.4,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.18
+    }));
+
+    const matWoodBase = new THREE.MeshStandardMaterial({
+      color: 0xEADBC0,
+      roughness: 0.75,
+      metalness: 0.02
+    });
+    const matWoodRim = new THREE.MeshStandardMaterial({
+      color: 0xD7C39E,
+      roughness: 0.7,
+      metalness: 0.02
+    });
+    const matAxisCoral = new THREE.MeshStandardMaterial({ color: 0xFF6B6B, roughness: 0.4 });
+    const matAxisTeal = new THREE.MeshStandardMaterial({ color: 0x2EC4B6, roughness: 0.4 });
+
+    let baseGroup = new THREE.Group();
+    worldGroup.add(baseGroup);
+
+    // Halo dorado cuando es un Cubo Perfecto (a = b = c)
+    let cubeHaloMesh = null;
+
+    // Caché de texturas para etiquetas numéricas 3D al contar bloques
+    const badgeTextureCache = new Map();
+    function getNumberBadgeMaterial(num) {
+      if (!badgeTextureCache.has(num)) {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const g = c.getContext('2d');
+        g.beginPath();
+        g.arc(64, 64, 54, 0, Math.PI * 2);
+        g.fillStyle = '#FFF6D6';
+        g.fill();
+        g.lineWidth = 10;
+        g.strokeStyle = '#FFB703';
+        g.stroke();
+        g.fillStyle = '#2D3142';
+        g.font = '900 58px Nunito, system-ui, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(String(num), 64, 67);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        badgeTextureCache.set(num, new THREE.SpriteMaterial({
+          map: tex,
+          depthTest: false,
+          transparent: true
+        }));
+      }
+      return badgeTextureCache.get(num);
+    }
+
+    let blockEntries = []; // { root, bodyMesh, studMesh, ix, iy, iz, idx, baseY, curY, targetScale, curScale, bounce, sprite }
+    let flipTween = null;  // { startTime, duration, axis, onMidpointDone }
+    let cameraTargetY = 1.2;
+    let desiredCamDist = null;
+
+    function rebuildBaseplate(a, b) {
+      while (baseGroup.children.length > 0) {
+        const child = baseGroup.children.pop();
+        if (child.geometry) child.geometry.dispose();
+      }
+
+      const padW = a * UNIT_XZ + 0.9;
+      const padD = b * UNIT_XZ + 0.9;
+
+      const plateGeo = new RoundedBoxGeometry(padW, 0.22, padD, 3, 0.08);
+      const plateMesh = new THREE.Mesh(plateGeo, matWoodBase);
+      plateMesh.position.y = -0.11;
+      plateMesh.receiveShadow = true;
+      baseGroup.add(plateMesh);
+
+      const rimGeo = new RoundedBoxGeometry(padW + 0.16, 0.14, padD + 0.16, 3, 0.06);
+      const rimMesh = new THREE.Mesh(rimGeo, matWoodRim);
+      rimMesh.position.y = -0.2;
+      baseGroup.add(rimMesh);
+
+      // Guías de color para Largo (frente: coral) y Ancho (costado: turquesa)
+      const barLargoGeo = new RoundedBoxGeometry(a * UNIT_XZ, 0.08, 0.11, 2, 0.03);
+      const barLargo = new THREE.Mesh(barLargoGeo, matAxisCoral);
+      barLargo.position.set(0, 0.02, padD / 2 - 0.16);
+      baseGroup.add(barLargo);
+
+      const barAnchoGeo = new RoundedBoxGeometry(0.11, 0.08, b * UNIT_XZ, 2, 0.03);
+      const barAncho = new THREE.Mesh(barAnchoGeo, matAxisTeal);
+      barAncho.position.set(-padW / 2 + 0.16, 0.02, 0);
+      baseGroup.add(barAncho);
+    }
+
+    function rebuildHalo(a, b, c) {
+      if (cubeHaloMesh) {
+        structureGroup.remove(cubeHaloMesh);
+        cubeHaloMesh.geometry.dispose();
+        cubeHaloMesh.material.dispose();
+        cubeHaloMesh = null;
+      }
+      if (a === b && b === c) {
+        const w = a * UNIT_XZ + 0.22;
+        const h = c * UNIT_Y + 0.24;
+        const boxGeo = new THREE.BoxGeometry(w, h, w);
+        const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+        boxGeo.dispose();
+        const edgesMat = new THREE.LineBasicMaterial({
+          color: 0xFFB703,
+          transparent: true,
+          opacity: 0.9
+        });
+        cubeHaloMesh = new THREE.LineSegments(edgesGeo, edgesMat);
+        cubeHaloMesh.position.y = (c * UNIT_Y) / 2;
+        structureGroup.add(cubeHaloMesh);
+      }
+    }
+
+    function build3DStructure(animatePop = true) {
+      // Limpiar bloques previos sin destruir geometrías compartidas
+      for (const entry of blockEntries) {
+        if (entry.sprite) entry.root.remove(entry.sprite);
+        structureGroup.remove(entry.root);
+      }
+      blockEntries = [];
+
+      const { a, b, c } = state;
+      rebuildBaseplate(a, b);
+      rebuildHalo(a, b, c);
+
+      const offsetX = (a - 1) * UNIT_XZ * 0.5;
+      const offsetZ = (b - 1) * UNIT_XZ * 0.5;
+
+      let idx = 0;
+      for (let iy = 0; iy < c; iy++) {
+        const mat = floorMaterials[iy % floorMaterials.length];
+        for (let iz = 0; iz < b; iz++) {
+          for (let ix = 0; ix < a; ix++) {
+            const root = new THREE.Group();
+            const baseY = iy * UNIT_Y + 0.38;
+            root.position.set(ix * UNIT_XZ - offsetX, baseY, iz * UNIT_XZ - offsetZ);
+
+            const bodyMesh = new THREE.Mesh(sharedBoxGeo, mat);
+            bodyMesh.castShadow = true;
+            bodyMesh.receiveShadow = true;
+            bodyMesh.userData.entryIdx = idx;
+            root.add(bodyMesh);
+
+            const studMesh = new THREE.Mesh(sharedStudGeo, mat);
+            studMesh.position.y = 0.43;
+            studMesh.castShadow = true;
+            studMesh.receiveShadow = true;
+            studMesh.userData.entryIdx = idx;
+            root.add(studMesh);
+
+            const initScale = animatePop ? 0.01 : 1;
+            root.scale.setScalar(initScale);
+
+            structureGroup.add(root);
+            blockEntries.push({
+              root,
+              bodyMesh,
+              studMesh,
+              ix,
+              iy,
+              iz,
+              idx,
+              baseY,
+              curY: baseY,
+              targetScale: 1,
+              curScale: initScale,
+              bounce: 0,
+              sprite: null
+            });
+            idx++;
+          }
+        }
+      }
+
+      syncBlockAppearances();
+      frameCameraSmoothly();
+    }
+
+    function frameCameraSmoothly(resetAngle = false) {
+      const { a, b, c } = state;
+      const gap = state.exploded ? 1.05 : (state.focusSingleFloor ? 0.55 : 0);
+      const totalH = c * UNIT_Y + Math.max(0, c - 1) * gap;
+      const diagXZ = Math.hypot(a, b) * UNIT_XZ;
+      const effSpan = Math.max(diagXZ * 0.74, totalH * 1.16);
+      const wantedDist = 4.2 + effSpan * 1.52;
+      cameraTargetY = totalH * 0.45;
+
+      if (resetAngle) {
+        camera.position.set(wantedDist * 0.74, cameraTargetY + wantedDist * 0.55, wantedDist * 0.84);
+        desiredCamDist = null;
+      } else {
+        desiredCamDist = wantedDist;
+      }
+    }
+
+    function syncBlockAppearances() {
+      for (const entry of blockEntries) {
+        const countPos = state.countedIndices.indexOf(entry.idx);
+        const isCounted = countPos !== -1;
+        const isGhost = state.focusSingleFloor && entry.iy > 0;
+
+        const mat = isCounted
+          ? countedOutlineMat
+          : (isGhost
+              ? ghostFloorMaterials[entry.iy % ghostFloorMaterials.length]
+              : floorMaterials[entry.iy % floorMaterials.length]);
+
+        entry.bodyMesh.material = mat;
+        entry.studMesh.material = mat;
+
+        if (isCounted) {
+          const orderNum = countPos + 1;
+          const badgeMat = getNumberBadgeMaterial(orderNum);
+          if (!entry.sprite) {
+            entry.sprite = new THREE.Sprite(badgeMat);
+            entry.sprite.scale.set(0.56, 0.56, 0.56);
+            entry.sprite.position.set(0, 0.72, 0);
+            entry.root.add(entry.sprite);
+          } else {
+            entry.sprite.material = badgeMat;
+          }
+        } else if (entry.sprite) {
+          entry.root.remove(entry.sprite);
+          entry.sprite = null;
+        }
+      }
+
+      const resetCountBtn = document.getElementById('btn-reset-count');
+      resetCountBtn.style.display = state.countedIndices.length > 0 ? 'inline-flex' : 'none';
+      renderStageToolbar();
+    }
+
+    // ResizeObserver para nitidez en cualquier pantalla o giro de tablet
+    function updateRendererSize() {
+      const rect = shellEl.getBoundingClientRect();
+      const w = Math.max(100, Math.floor(rect.width));
+      const h = Math.max(100, Math.floor(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+
+    const resizeObserver = new ResizeObserver(() => updateRendererSize());
+    resizeObserver.observe(shellEl);
+
+    // Raycasting para tocar y contar bloques en 3D sin interferir con OrbitControls
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let pointerDownInfo = null;
+
+    canvasEl.addEventListener('pointerdown', (e) => {
+      pointerDownInfo = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+
+    canvasEl.addEventListener('pointerup', (e) => {
+      if (!pointerDownInfo || state.animating) return;
+      const dist = Math.hypot(e.clientX - pointerDownInfo.x, e.clientY - pointerDownInfo.y);
+      const elapsed = performance.now() - pointerDownInfo.t;
+      pointerDownInfo = null;
+      if (dist > 8 || elapsed > 450) return;
+
+      const rect = canvasEl.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointerNDC, camera);
+      const pickables = [];
+      for (const entry of blockEntries) {
+        if (entry.targetScale > 0.5) {
+          pickables.push(entry.bodyMesh, entry.studMesh);
+        }
+      }
+      const hits = raycaster.intersectObjects(pickables, false);
+      if (hits.length > 0) {
+        const hitIdx = hits[0].object.userData.entryIdx;
+        if (typeof hitIdx === 'number') {
+          onTap3DBlock(hitIdx);
+        }
+      }
+    });
+
+    function onTap3DBlock(entryIdx) {
+      const pos = state.countedIndices.indexOf(entryIdx);
+      const entry = blockEntries[entryIdx];
+      if (!entry) return;
+
+      if (pos !== -1) {
+        state.countedIndices.splice(pos, 1);
+        SoundFX.pop(1);
+      } else {
+        state.countedIndices.push(entryIdx);
+        entry.bounce = 0.22;
+        SoundFX.pop(state.countedIndices.length - 1);
+      }
+      syncBlockAppearances();
+    }
+
+    // Bucle de animación 3D
+    function animateLoop(now) {
+      requestAnimationFrame(animateLoop);
+
+      // Suavizar objetivo vertical y distancia de encuadre automático
+      controls.target.y += (cameraTargetY - controls.target.y) * 0.12;
+      if (desiredCamDist !== null) {
+        const offset = camera.position.clone().sub(controls.target);
+        const curLen = Math.max(0.1, offset.length());
+        const nextLen = curLen + (desiredCamDist - curLen) * 0.14;
+        offset.setLength(nextLen);
+        camera.position.copy(controls.target).add(offset);
+        if (Math.abs(desiredCamDist - nextLen) < 0.04) {
+          desiredCamDist = null;
+        }
+      }
+      controls.update();
+
+      const gapPerFloor = state.exploded ? 1.05 : (state.focusSingleFloor ? 0.55 : 0);
+
+      for (const entry of blockEntries) {
+        const targetY = entry.baseY + entry.iy * gapPerFloor + entry.bounce;
+        entry.curY += (targetY - entry.curY) * 0.18;
+        entry.bounce *= 0.82;
+        entry.root.position.y = entry.curY;
+
+        entry.curScale += (entry.targetScale - entry.curScale) * 0.22;
+        entry.root.scale.setScalar(Math.max(0.001, entry.curScale));
+      }
+
+      if (cubeHaloMesh) {
+        const totalGap = (state.c - 1) * gapPerFloor;
+        const targetHaloY = (state.c * UNIT_Y + totalGap) * 0.5;
+        cubeHaloMesh.position.y += (targetHaloY - cubeHaloMesh.position.y) * 0.18;
+        cubeHaloMesh.scale.y = 1 + totalGap / Math.max(0.8, state.c * UNIT_Y);
+        cubeHaloMesh.material.opacity = 0.55 + 0.35 * Math.sin(now * 0.004);
+      }
+
+      if (flipTween) {
+        const t = Math.min(1, (now - flipTween.startTime) / flipTween.duration);
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        if (t < 0.5) {
+          structureGroup.rotation.z = eased * (Math.PI * 0.5);
+        } else {
+          if (!flipTween.swapped) {
+            flipTween.swapped = true;
+            flipTween.onSwap();
+          }
+          structureGroup.rotation.z = (1 - eased) * (-Math.PI * 0.5);
+        }
+        if (t >= 1) {
+          structureGroup.rotation.set(0, 0, 0);
+          flipTween = null;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* =====================================================================
+       6. LÓGICA PEDAGÓGICA Y GENERACIÓN DE RETOS / ENCARGOS
+       ===================================================================== */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function isPerfectCube() {
+      return state.a === state.b && state.b === state.c;
+    }
+
+    function registerCubeDiscoveryIfAny(allowDuringUnsolved = false) {
+      if (!isPerfectCube()) return false;
+      if (!allowDuringUnsolved && state.mode === 'challenge' && !state.solved) return false;
+
+      const n = state.a;
+      const prof = state.progress[state.profile];
+      if (!Array.isArray(prof.cubes)) prof.cubes = [];
+      if (!prof.cubes.includes(n)) {
+        prof.cubes.push(n);
+        prof.cubes.sort((x, y) => x - y);
+        saveProgress();
+        return true; // recién descubierto
+      }
+      return false;
+    }
+
+    function generateChoices(correct) {
+      const set = new Set([correct]);
+      // Distractores pedagógicos frecuentes (sumar factores o olvidar un piso)
+      const candidates = [
+        state.a + state.b + state.c,
+        state.a * state.b,
+        state.a * state.b * Math.max(1, state.c - 1),
+        state.a * state.b * (state.c + 1),
+        correct + state.a,
+        correct - state.b
+      ];
+      for (const cand of candidates) {
+        if (set.size >= 4) break;
+        if (cand > 0 && cand !== correct) set.add(cand);
+      }
+      let guard = 0;
+      while (set.size < 4 && guard < 60) {
+        guard++;
+        const spread = correct <= 15 ? 4 : 8;
+        const cand = correct + randInt(-spread, spread);
+        if (cand > 0 && cand !== correct) set.add(cand);
+      }
+      while (set.size < 4) set.add(correct + set.size);
+      return Array.from(set).sort(() => Math.random() - 0.5);
+    }
+
+    function startNewChallenge() {
+      clearActiveTimers();
+      state.solved = false;
+      state.keypadValue = '';
+      state.countedIndices = [];
+      state.exploded = false;
+      state.focusSingleFloor = false;
+      state.hintStep = 0;
+
+      if (state.profile === '5') {
+        // Perfil 5 años: estructuras pequeñas (hasta 12 o hasta 27)
+        const maxV = state.maxVol5;
+        if (Math.random() < 0.28) {
+          // Cubo perfecto accesible (2x2x2=8 o 3x3x3=27)
+          const n = (maxV >= 27 && Math.random() < 0.45) ? 3 : 2;
+          state.a = n; state.b = n; state.c = n;
+        } else {
+          const pool = [];
+          for (let x = 1; x <= 3; x++) {
+            for (let y = 1; y <= 3; y++) {
+              for (let z = 2; z <= 3; z++) {
+                const v = x * y * z;
+                const nonOnes = (x > 1 ? 1 : 0) + (y > 1 ? 1 : 0) + (z > 1 ? 1 : 0);
+                if (v >= 4 && v <= maxV && nonOnes >= 2) {
+                  pool.push([x, y, z]);
+                }
+              }
+            }
+          }
+          const pick = pool[randInt(0, pool.length - 1)] || [2, 2, 2];
+          state.a = pick[0];
+          state.b = pick[1];
+          state.c = pick[2];
+        }
+      } else {
+        // Perfil 8 años: prismas con los 3 factores >= 2 y ~26% de Cubos Perfectos
+        if (Math.random() < 0.26) {
+          const cubes = [2, 3, 4, 5];
+          const n = cubes[randInt(0, cubes.length - 1)];
+          state.a = n; state.b = n; state.c = n;
+        } else {
+          const pool = [];
+          for (let x = 2; x <= 5; x++) {
+            for (let y = 2; y <= 5; y++) {
+              for (let z = 2; z <= 4; z++) {
+                const v = x * y * z;
+                if (v >= 12 && v <= 100) pool.push([x, y, z]);
+              }
+            }
+          }
+          const pick = pool[randInt(0, pool.length - 1)];
+          state.a = pick[0];
+          state.b = pick[1];
+          state.c = pick[2];
+        }
+      }
+
+      state.answer = state.a * state.b * state.c;
+      state.choices = generateChoices(state.answer);
+      setFeedback(
+        state.profile === '5'
+          ? '¿Cuántos bloques hay? ¡Puedes separar los pisos y tocarlos!'
+          : 'Calcula cuántos bloques tiene 1 piso y multiplícalo por los pisos',
+        'feedback-indigo'
+      );
+      build3DStructure(true);
+      renderAllUI();
+    }
+
+    function startNewBuilderMission() {
+      clearActiveTimers();
+      state.solved = false;
+      state.countedIndices = [];
+      state.exploded = false;
+      state.focusSingleFloor = false;
+      state.hintStep = 0;
+
+      // Empezar desde 1x1x1 para que la niña construya activamente la caja
+      state.a = 1;
+      state.b = 1;
+      state.c = 1;
+
+      if (state.profile === '5') {
+        const roll = Math.random();
+        if (roll < 0.3) {
+          const n = state.maxVol5 >= 27 && Math.random() < 0.4 ? 3 : 2;
+          state.mission = {
+            type: 'cube',
+            targetTotal: n * n * n,
+            minDim: 1,
+            hintDims: [n, n, n],
+            title: `👑 ¡Construye un Cubo Mágico de ${n * n * n} bloques (todos los lados iguales)!`
+          };
+        } else if (roll < 0.65) {
+          const totals = state.maxVol5 >= 27 ? [4, 6, 8, 9, 12, 18] : [4, 6, 8, 9, 12];
+          const target = totals[randInt(0, totals.length - 1)];
+          state.mission = {
+            type: 'total',
+            targetTotal: target,
+            minDim: 1,
+            title: `📦 ¡Construye una caja que tenga exactamente ${target} bloques!`
+          };
+        } else {
+          const rA = randInt(2, 3);
+          const rB = randInt(1, 3);
+          const rC = randInt(2, 3);
+          state.mission = {
+            type: 'recipe',
+            targetTotal: rA * rB * rC,
+            reqA: rA,
+            reqB: rB,
+            reqC: rC,
+            minDim: 1,
+            title: `🧾 Receta: ${rA} de largo, ${rB} de ancho y ${rC} pisos`
+          };
+        }
+        setFeedback('Usa + y − para cambiar el tamaño de tu caja en 3D', 'feedback-indigo');
+      } else {
+        // Perfil 8 años: descomposición factorial 3D real (cada lado >= 2) o Cubo Perfecto
+        if (Math.random() < 0.28) {
+          const cubes = [2, 3, 4, 5];
+          const n = cubes[randInt(0, cubes.length - 1)];
+          state.mission = {
+            type: 'cube',
+            targetTotal: n * n * n,
+            minDim: 2,
+            hintDims: [n, n, n],
+            title: `👑 Encargo real: un Cubo Perfecto de ${n * n * n} bloques`
+          };
+        } else {
+          const validMissions = [
+            { t: 12, d: [3, 2, 2] },
+            { t: 16, d: [4, 2, 2] },
+            { t: 18, d: [3, 3, 2] },
+            { t: 20, d: [5, 2, 2] },
+            { t: 24, d: [4, 3, 2] },
+            { t: 30, d: [5, 3, 2] },
+            { t: 32, d: [4, 4, 2] },
+            { t: 36, d: [3, 3, 4] },
+            { t: 40, d: [5, 4, 2] },
+            { t: 45, d: [5, 3, 3] },
+            { t: 48, d: [4, 4, 3] },
+            { t: 50, d: [5, 5, 2] },
+            { t: 60, d: [5, 4, 3] }
+          ];
+          const pick = validMissions[randInt(0, validMissions.length - 1)];
+          state.mission = {
+            type: 'total',
+            targetTotal: pick.t,
+            minDim: 2,
+            hintDims: pick.d,
+            title: `🏗️ Construye un edificio de ${pick.t} bloques (cada medida de 2 o más)`
+          };
+        }
+        setFeedback('Ajusta Largo, Ancho y Pisos y pulsa ¡Entregar encargo!', 'feedback-indigo');
+      }
+
+      build3DStructure(true);
+      renderAllUI();
+    }
+
+    function enterLabMode() {
+      clearActiveTimers();
+      state.solved = false;
+      state.countedIndices = [];
+      state.exploded = false;
+      state.focusSingleFloor = false;
+      const maxDim = state.profile === '5' ? 4 : 5;
+      state.a = Math.min(maxDim, state.labA);
+      state.b = Math.min(maxDim, state.labB);
+      state.c = Math.min(maxDim, state.labC);
+
+      const newlyFound = registerCubeDiscoveryIfAny(true);
+      if (newlyFound) {
+        SoundFX.perfectCube();
+        Confetti.launch(60, true);
+      }
+      setFeedback('¡Explora libremente! Prueba a formar un Cubo Perfecto (lados iguales)', 'feedback-indigo');
+      build3DStructure(true);
+      renderAllUI();
+    }
+
+    /* =====================================================================
+       7. ACCIONES INTERACTIVAS Y DEMOSTRACIONES 3D (1D -> 2D -> 3D)
+       ===================================================================== */
+    function setFeedback(text, colorClass = 'feedback-indigo') {
+      const banner = document.getElementById('feedback-banner');
+      banner.className = `feedback-banner ${colorClass}`;
+      banner.textContent = text;
+    }
+
+    function toggleExplodeLayers() {
+      state.exploded = !state.exploded;
+      state.focusSingleFloor = false;
+      SoundFX.magic();
+      frameCameraSmoothly(false);
+      renderStageFooter();
+      if (state.exploded) {
+        const perFloor = state.a * state.b;
+        const msg = (state.mode === 'challenge' && !state.solved && state.profile === '8')
+          ? `¡Pisos separados! Mira cómo se repiten ${state.c} capas iguales de ${state.a} × ${state.b}`
+          : `¡Pisos separados! Hay ${state.c} pisos iguales (${perFloor} bloques por piso)`;
+        setFeedback(msg, 'feedback-teal');
+      } else {
+        setFeedback('Pisos unidos de nuevo en un solo bloque 3D', 'feedback-indigo');
+      }
+    }
+
+    function play1D2D3DAnimation() {
+      if (state.animating) return;
+      clearActiveTimers();
+      state.animating = true;
+      state.countedIndices = [];
+      syncBlockAppearances();
+
+      const { a, b, c } = state;
+      const hideTotal = (state.mode === 'challenge' || (state.mode === 'builder' && state.profile === '8')) && !state.solved;
+
+      // Ocultar todos los bloques al empezar la historia 1D -> 2D -> 3D
+      for (const entry of blockEntries) {
+        entry.targetScale = 0.001;
+        entry.curScale = 0.001;
+      }
+
+      // Paso 1: 1D (primera fila de Largo = a)
+      setFeedback(`1️⃣ Línea (1D): 1 fila de ${a} ${a === 1 ? 'bloque' : 'bloques'}`, 'feedback-indigo');
+      for (let ix = 0; ix < a; ix++) {
+        setManagedTimeout(() => {
+          for (const entry of blockEntries) {
+            if (entry.iy === 0 && entry.iz === 0 && entry.ix === ix) {
+              entry.targetScale = 1;
+              entry.bounce = 0.2;
+            }
+          }
+          SoundFX.pop(ix);
+        }, ix * 120);
+      }
+
+      const step2Start = a * 120 + 420;
+
+      // Paso 2: 2D (completar el primer piso a x b)
+      setManagedTimeout(() => {
+        const floorText = hideTotal && state.profile === '5'
+          ? `2️⃣ Un piso (2D): ${b} ${b === 1 ? 'fila' : 'filas'} de ${a} bloques`
+          : `2️⃣ Un piso (2D): ${a} × ${b} = ${a * b} bloques`;
+        setFeedback(floorText, 'feedback-teal');
+
+        for (let iz = 1; iz < b; iz++) {
+          setManagedTimeout(() => {
+            for (const entry of blockEntries) {
+              if (entry.iy === 0 && entry.iz === iz) {
+                entry.targetScale = 1;
+                entry.bounce = 0.18;
+              }
+            }
+            SoundFX.layerChord(iz);
+          }, (iz - 1) * 180);
+        }
+      }, step2Start);
+
+      const step3Start = step2Start + Math.max(1, b - 1) * 180 + 520;
+
+      // Paso 3: 3D (apilar los c pisos iguales)
+      setManagedTimeout(() => {
+        if (c === 1) {
+          const msg1 = hideTotal
+            ? '3️⃣ Edificio (3D): ¡Solo tiene 1 piso! ¿Cuántos bloques son?'
+            : `3️⃣ Edificio (3D): 1 piso de ${a * b} = ${a * b * c} bloques`;
+          setFeedback(msg1, 'feedback-amber');
+          state.animating = false;
+          return;
+        }
+
+        for (let iy = 1; iy < c; iy++) {
+          setManagedTimeout(() => {
+            for (const entry of blockEntries) {
+              if (entry.iy === iy) {
+                entry.targetScale = 1;
+                entry.bounce = 0.24;
+              }
+            }
+            SoundFX.layerChord(iy);
+            if (iy === c - 1) {
+              const msg3 = hideTotal
+                ? `3️⃣ Edificio (3D): ¡Apilamos ${c} pisos iguales!`
+                : `3️⃣ Edificio (3D): ${c} pisos de ${a * b} = ${a * b * c} bloques`;
+              setFeedback(msg3, 'feedback-amber');
+              state.animating = false;
+            }
+          }, (iy - 1) * 280);
+        }
+      }, step3Start);
+    }
+
+    function flipBoxOrientation() {
+      if (state.animating || flipTween) return;
+      // En encargo con receta exacta no volteamos para no confundir los ejes pedidos
+      if (state.mode === 'builder' && state.mission && state.mission.type === 'recipe') {
+        SoundFX.gentleRetry();
+        setFeedback('En una receta exacta mantén cada medida en su lugar', 'feedback-amber');
+        return;
+      }
+
+      SoundFX.magic();
+      state.countedIndices = [];
+      state.focusSingleFloor = false;
+
+      flipTween = {
+        startTime: performance.now(),
+        duration: 460,
+        swapped: false,
+        onSwap: () => {
+          const oldA = state.a, oldB = state.b, oldC = state.c;
+          state.a = oldB;
+          state.b = oldC;
+          state.c = oldA;
+          if (state.mode === 'lab') {
+            state.labA = state.a;
+            state.labB = state.b;
+            state.labC = state.c;
+          }
+          build3DStructure(false);
+          renderAllUI();
+          if (state.profile === '5') {
+            setFeedback('🔄 ¡Volteamos la caja! Siguen siendo exactamente los mismos bloques', 'feedback-teal');
+          } else {
+            setFeedback(`🔄 ¡Propiedad asociativa! Ahora vemos ${state.c} pisos de (${state.a} × ${state.b})`, 'feedback-teal');
+          }
+        }
+      };
+    }
+
+    function triggerHint() {
+      if (state.animating) return;
+
+      if (state.mode === 'challenge') {
+        if (state.profile === '5') {
+          // Para 5 años: separar pisos y contar automáticamente uno a uno en 3D con sonido
+          clearActiveTimers();
+          state.animating = true;
+          state.exploded = true;
+          state.countedIndices = [];
+          syncBlockAppearances();
+          renderStageFooter();
+          frameCameraSmoothly(false);
+
+          const total = state.answer;
+          let step = 0;
+          setFeedback('💡 ¡Contemos todos los bloques piso por piso!', 'feedback-amber');
+
+          const intervalId = setManagedInterval(() => {
+            if (step >= total) {
+              clearInterval(intervalId);
+              activeIntervals.delete(intervalId);
+              state.animating = false;
+              setFeedback(`¡Hemos contado ${total} bloques en ${state.c} pisos!`, 'feedback-teal');
+              return;
+            }
+            state.countedIndices.push(step);
+            if (blockEntries[step]) blockEntries[step].bounce = 0.22;
+            SoundFX.pop(step);
+            syncBlockAppearances();
+            step++;
+          }, 270);
+        } else {
+          // Para 8 años: pista en 2 pasos (1.º aislar un piso a×b, 2.º suma repetida de pisos)
+          state.hintStep = (state.hintStep % 2) + 1;
+          const base = state.a * state.b;
+          SoundFX.magic();
+          if (state.hintStep === 1) {
+            state.focusSingleFloor = true;
+            state.exploded = false;
+            syncBlockAppearances();
+            renderStageFooter();
+            setFeedback(`💡 Paso 1: Mira el piso de abajo → ${state.a} × ${state.b} = ${base} bloques`, 'feedback-amber');
+          } else {
+            state.focusSingleFloor = false;
+            state.exploded = true;
+            syncBlockAppearances();
+            renderStageFooter();
+            frameCameraSmoothly(false);
+            const sumStr = Array(state.c).fill(base).join(' + ');
+            setFeedback(`💡 Paso 2: Son ${state.c} pisos de ${base} → ${sumStr}`, 'feedback-teal');
+          }
+          renderMissionBox();
+        }
+        return;
+      }
+
+      if (state.mode === 'builder' && state.mission) {
+        SoundFX.magic();
+        const m = state.mission;
+        if (m.type === 'recipe') {
+          setFeedback(`💡 Pon Largo = ${m.reqA}, Ancho = ${m.reqB} y Pisos = ${m.reqC}`, 'feedback-amber');
+        } else if (m.type === 'cube') {
+          const n = Math.round(Math.cbrt(m.targetTotal));
+          setFeedback(
+            state.profile === '5'
+              ? `💡 En un Cubo Mágico los tres números son iguales. ¡Prueba con ${n}!`
+              : `💡 Un Cubo Perfecto tiene Largo = Ancho = Pisos. Prueba un número cuyo cubo sea ${m.targetTotal}`,
+            'feedback-amber'
+          );
+        } else if (m.hintDims) {
+          const [ha, hb, hc] = m.hintDims;
+          setFeedback(`💡 Pista: si un piso tiene ${ha * hb} bloques (${ha} × ${hb}), ¿cuántos pisos necesitas?`, 'feedback-amber');
+        } else {
+          const cur = state.a * state.b * state.c;
+          const diff = m.targetTotal - cur;
+          setFeedback(
+            diff > 0
+              ? `💡 Tienes ${cur} bloques: añade más hasta llegar a ${m.targetTotal}`
+              : `💡 Tienes ${cur} bloques: quita algunos para quedarte en ${m.targetTotal}`,
+            'feedback-amber'
+          );
+        }
+      }
+    }
+
+    /* =====================================================================
+       8. VERIFICACIÓN DE RESPUESTAS Y ENCARGOS
+       ===================================================================== */
+    function awardWin(customMsg = '') {
+      clearActiveTimers();
+      state.solved = true;
+      state.focusSingleFloor = false;
+      syncBlockAppearances();
+
+      const prof = state.progress[state.profile];
+      prof.stars += 1;
+      prof.streak += 1;
+      const newCubeUnlocked = registerCubeDiscoveryIfAny(true);
+      saveProgress();
+      renderHeader();
+
+      const cube = isPerfectCube();
+      if (cube) {
+        SoundFX.perfectCube();
+        Confetti.launch(85, true);
+        const n = state.a;
+        setFeedback(
+          newCubeUnlocked
+            ? `👑 ¡NUEVO CUBO PERFECTO DESBLOQUEADO! ${n} × ${n} × ${n} = ${n * n * n}`
+            : `👑 ¡Cubo Perfecto brillante! ${n} × ${n} × ${n} = ${n * n * n}`,
+          'feedback-amber'
+        );
+      } else if (prof.streak % 5 === 0) {
+        SoundFX.streak();
+        Confetti.launch(90, false);
+        setFeedback('🎉 ¡RACHA DE 5 ESTRELLAS! ¡Qué visión espacial!', 'feedback-teal');
+      } else {
+        SoundFX.success();
+        Confetti.launch(48, false);
+        const praises = ['🌟 ¡Exacto!', '✨ ¡Increíble!', '🎉 ¡Lo lograste!', '🧱 ¡Gran arquitecta!'];
+        setFeedback(customMsg || praises[randInt(0, praises.length - 1)], 'feedback-teal');
+      }
+
+      renderAllUI();
+
+      setManagedTimeout(() => {
+        if (!state.solved) return;
+        if (state.mode === 'challenge') startNewChallenge();
+        else if (state.mode === 'builder') startNewBuilderMission();
+      }, cube ? 2200 : 1700);
+    }
+
+    function checkChallengeAnswer(val, btnEl = null) {
+      if (state.solved || state.mode !== 'challenge') return;
+      const num = parseInt(val, 10);
+      if (Number.isNaN(num)) return;
+
+      if (num === state.answer) {
+        awardWin();
+      } else {
+        SoundFX.gentleRetry();
+        if (btnEl) {
+          btnEl.classList.remove('animate-shake');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('animate-shake');
+        }
+        state.keypadValue = '';
+        renderMissionBox();
+        renderAnswerZone();
+        setFeedback(
+          state.profile === '5'
+            ? 'Casi… ¡pulsa 🥞 Separar pisos o 💡 Pista para contarlos juntos!'
+            : 'Casi… ¡separa los pisos o usa 💡 Pista para calcular 1 piso primero!',
+          'feedback-amber'
+        );
+      }
+    }
+
+    function pressKey(k) {
+      if (state.solved || state.mode !== 'challenge') return;
+      SoundFX.pop(2);
+      if (k === 'del') {
+        state.keypadValue = state.keypadValue.slice(0, -1);
+        renderMissionBox();
+      } else if (k === 'ok') {
+        if (state.keypadValue.length > 0) {
+          checkChallengeAnswer(state.keypadValue, document.getElementById('btn-keypad-ok'));
+        }
+      } else if (state.keypadValue.length < 3) {
+        state.keypadValue += String(k);
+        renderMissionBox();
+      }
+    }
+
+    function updateDimension(axis, delta) {
+      if (state.solved || state.animating) return;
+      const maxDim = state.profile === '5'
+        ? (state.mode === 'lab' ? 4 : 3)
+        : 5;
+
+      const next = Math.max(1, Math.min(maxDim, state[axis] + delta));
+      if (next === state[axis]) return;
+
+      state[axis] = next;
+      if (state.mode === 'lab') {
+        state.labA = state.a;
+        state.labB = state.b;
+        state.labC = state.c;
+      }
+
+      state.countedIndices = [];
+      state.focusSingleFloor = false;
+      SoundFX.pop(state.a + state.b + state.c);
+
+      if (state.mode === 'lab') {
+        const newlyFound = registerCubeDiscoveryIfAny(true);
+        if (newlyFound) {
+          SoundFX.perfectCube();
+          Confetti.launch(65, true);
+          setFeedback(`👑 ¡Descubriste el Cubo Perfecto ${state.a} × ${state.a} × ${state.a} = ${state.a ** 3}!`, 'feedback-amber');
+        } else if (isPerfectCube()) {
+          setFeedback(`👑 ¡Cubo Perfecto! ${state.a} × ${state.a} × ${state.a} = ${state.a ** 3}`, 'feedback-amber');
+        } else {
+          setFeedback(`${state.c} ${state.c === 1 ? 'piso' : 'pisos'} de (${state.a} × ${state.b} = ${state.a * state.b})`, 'feedback-indigo');
+        }
+      }
+
+      build3DStructure(false);
+      renderAllUI();
+    }
+
+    function submitBuilderMission(btnEl) {
+      if (state.solved || state.mode !== 'builder' || !state.mission) return;
+      const m = state.mission;
+      const total = state.a * state.b * state.c;
+
+      if (m.type === 'recipe') {
+        if (state.a === m.reqA && state.b === m.reqB && state.c === m.reqC) {
+          awardWin(`🎉 ¡Receta perfecta! ${state.a} × ${state.b} × ${state.c} = ${total} bloques`);
+        } else {
+          SoundFX.gentleRetry();
+          shakeEl(btnEl);
+          setFeedback(`Revisa la receta: pide ${m.reqA} de largo, ${m.reqB} de ancho y ${m.reqC} pisos`, 'feedback-amber');
+        }
+        return;
+      }
+
+      if (m.type === 'cube') {
+        if (isPerfectCube() && total === m.targetTotal) {
+          awardWin();
+        } else if (total === m.targetTotal && !isPerfectCube()) {
+          SoundFX.gentleRetry();
+          shakeEl(btnEl);
+          setFeedback(`¡Tiene ${total} bloques, pero para ser un Cubo todos los lados deben ser iguales!`, 'feedback-amber');
+        } else {
+          SoundFX.gentleRetry();
+          shakeEl(btnEl);
+          setFeedback(`Tu estructura tiene ${total} bloques y buscamos un Cubo de ${m.targetTotal}`, 'feedback-amber');
+        }
+        return;
+      }
+
+      // m.type === 'total'
+      const meetsMin = state.a >= m.minDim && state.b >= m.minDim && state.c >= m.minDim;
+      if (total === m.targetTotal && meetsMin) {
+        awardWin(`🏗️ ¡Encargo entregado! (${state.a} × ${state.b}) × ${state.c} = ${total} bloques`);
+      } else if (total === m.targetTotal && !meetsMin) {
+        SoundFX.gentleRetry();
+        shakeEl(btnEl);
+        setFeedback(`¡Da ${total}, pero recuerda que cada medida debe ser de ${m.minDim} o más!`, 'feedback-amber');
+      } else {
+        SoundFX.gentleRetry();
+        shakeEl(btnEl);
+        const diff = m.targetTotal - total;
+        setFeedback(
+          diff > 0
+            ? `Tu edificio tiene ${total} bloques: ¡faltan ${diff} para llegar a ${m.targetTotal}!`
+            : `Tu edificio tiene ${total} bloques: ¡sobran ${Math.abs(diff)} (el encargo pide ${m.targetTotal})!`,
+          'feedback-amber'
+        );
+      }
+    }
+
+    function shakeEl(el) {
+      if (!el) return;
+      el.classList.remove('animate-shake');
+      void el.offsetWidth;
+      el.classList.add('animate-shake');
+    }
+
+    /* =====================================================================
+       9. RENDERIZADO DE LA INTERFAZ
+       ===================================================================== */
+    function renderAllUI() {
+      renderHeader();
+      renderTabs();
+      renderStageToolbar();
+      renderPerfectCubeOverlay();
+      renderStageFooter();
+      renderRightControlsTop();
+      renderMissionBox();
+      renderAnswerZone();
+    }
+
+    function renderHeader() {
+      const b5 = document.getElementById('btn-profile-5');
+      const b8 = document.getElementById('btn-profile-8');
+      b5.className = `profile-btn ${state.profile === '5' ? 'active-5' : ''}`;
+      b8.className = `profile-btn ${state.profile === '8' ? 'active-8' : ''}`;
+
+      const prof = state.progress[state.profile];
+      document.getElementById('star-count').textContent = prof.stars;
+      document.getElementById('streak-badge').textContent = `🔥 ${prof.streak % 5}/5`;
+    }
+
+    function renderTabs() {
+      const map = [
+        { id: 'tab-challenge', mode: 'challenge', activeClass: 'btn-coral' },
+        { id: 'tab-builder',   mode: 'builder',   activeClass: 'btn-teal' },
+        { id: 'tab-lab',       mode: 'lab',       activeClass: 'btn-indigo' }
+      ];
+      for (const item of map) {
+        const el = document.getElementById(item.id);
+        el.className = `btn-25d tab-btn ${state.mode === item.mode ? item.activeClass : 'btn-neutral'}`;
+      }
+    }
+
+    function renderStageToolbar() {
+      const bar = document.getElementById('stage-toolbar');
+      const countedHtml = state.countedIndices.length > 0
+        ? `<span class="pill-badge pill-count">👆 Contados: ${state.countedIndices.length}</span>`
+        : '';
+
+      if (state.profile === '5' && state.mode !== 'lab') {
+        bar.innerHTML = `
+          <div class="stage-badges">
+            <span class="pill-badge pill-soft">🧱 Bloques por pisos</span>
+            ${countedHtml}
+          </div>
+          <div class="segmented-box" role="group" aria-label="Tamaño máximo">
+            <button type="button" data-vol5="12" class="seg-btn ${state.maxVol5 === 12 ? 'active' : ''}">Hasta 12</button>
+            <button type="button" data-vol5="27" class="seg-btn ${state.maxVol5 === 27 ? 'active' : ''}">Hasta 27</button>
+          </div>
+        `;
+        bar.querySelectorAll('[data-vol5]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.maxVol5 = Number(btn.dataset.vol5);
+            SoundFX.pop(4);
+            if (state.mode === 'challenge') startNewChallenge();
+            else startNewBuilderMission();
+          });
+        });
+      } else {
+        const subtitle = state.mode === 'lab'
+          ? '🧪 Laboratorio espacial · Crea prismas y cubos'
+          : '🚀 Agrupa por pisos: (Largo × Ancho) × Pisos';
+        bar.innerHTML = `
+          <div class="stage-badges">
+            <span class="pill-badge pill-soft">${subtitle}</span>
+            ${countedHtml}
+          </div>
+        `;
+      }
+    }
+
+    function renderPerfectCubeOverlay() {
+      const slot = document.getElementById('perfect-cube-pill');
+      if (!isPerfectCube()) {
+        slot.innerHTML = '';
+        return;
+      }
+      const n = state.a;
+      const hideTotal = (state.mode === 'challenge' || (state.mode === 'builder' && state.profile === '8')) && !state.solved;
+      const label = hideTotal
+        ? `👑 ¡Forma de Cubo Perfecto! (${n} × ${n} × ${n})`
+        : (state.profile === '8'
+            ? `👑 ¡Cubo Perfecto! ${n}³ = ${n * n * n}`
+            : `👑 ¡Cubo Mágico! ${n} × ${n} × ${n} = ${n * n * n}`);
+      slot.innerHTML = `<span class="pill-badge pill-gold pulse-gold animate-pop">${label}</span>`;
+    }
+
+    function renderStageFooter() {
+      const labelExplode = document.getElementById('label-explode');
+      labelExplode.textContent = state.exploded ? 'Juntar pisos' : 'Separar pisos';
+    }
+
+    function renderRightControlsTop() {
+      const hintBtn = document.getElementById('btn-hint');
+      const controlTop = hintBtn.parentElement;
+      const toggleBox = document.getElementById('input-mode-toggle');
+
+      controlTop.style.display = state.mode === 'lab' ? 'none' : 'flex';
+      toggleBox.style.display = state.mode === 'challenge' ? 'inline-flex' : 'none';
+
+      document.getElementById('btn-mode-choices').className = `seg-btn ${state.inputMode === 'choices' ? 'active' : ''}`;
+      document.getElementById('btn-mode-keypad').className = `seg-btn ${state.inputMode === 'keypad' ? 'active' : ''}`;
+    }
+
+    function renderMissionBox() {
+      const box = document.getElementById('mission-box');
+      const { a, b, c } = state;
+      const total = a * b * c;
+      const base = a * b;
+
+      const dimTags = `
+        <div class="dim-tags-row">
+          <span class="dim-chip dim-largo">📏 Largo: ${a}</span>
+          <span class="dim-chip dim-ancho">📐 Ancho: ${b}</span>
+          <span class="dim-chip dim-pisos">🏢 Pisos: ${c}</span>
+        </div>
+      `;
+
+      if (state.mode === 'challenge') {
+        let ansBadge = '<span class="eq-ans eq-ans-empty">?</span>';
+        if (state.solved) {
+          ansBadge = `<span class="eq-ans ${isPerfectCube() ? 'eq-ans-gold' : 'eq-ans-solved'} animate-pop">${state.answer}</span>`;
+        } else if (state.inputMode === 'keypad' && state.keypadValue !== '') {
+          ansBadge = `<span class="eq-ans eq-ans-typing">${state.keypadValue}</span>`;
+        }
+
+        const eqMarkup = state.profile === '8'
+          ? `
+            <div class="equation-row">
+              <span class="eq-paren">(</span>
+              <span class="eq-a">${a}</span>
+              <span class="eq-op">×</span>
+              <span class="eq-b">${b}</span>
+              <span class="eq-paren">)</span>
+              <span class="eq-op">×</span>
+              <span class="eq-c">${c}</span>
+              <span class="eq-op">=</span>
+              ${ansBadge}
+            </div>
+          `
+          : `
+            <div class="equation-row">
+              <span class="eq-a">${a}</span>
+              <span class="eq-op">×</span>
+              <span class="eq-b">${b}</span>
+              <span class="eq-op">×</span>
+              <span class="eq-c">${c}</span>
+              <span class="eq-op">=</span>
+              ${ansBadge}
+            </div>
+          `;
+
+        let helperText = state.profile === '5'
+          ? `${c} ${c === 1 ? 'piso' : 'pisos iguales'} de bloques`
+          : (state.hintStep >= 1 || state.solved
+              ? `1 piso = ${a} × ${b} = ${base} · × ${c} ${c === 1 ? 'piso' : 'pisos'}`
+              : `Piensa: (1 piso de ${a} × ${b}) repetido ${c} ${c === 1 ? 'vez' : 'veces'}`);
+
+        box.innerHTML = `
+          ${dimTags}
+          ${eqMarkup}
+          <div class="layer-helper">${helperText}</div>
+        `;
+        return;
+      }
+
+      if (state.mode === 'builder' && state.mission) {
+        const m = state.mission;
+        // En 5 años mostramos el contador en vivo como andamiaje concreto; en 8 años lo calcula ella antes de entregar
+        const showLiveTotal = state.profile === '5' || state.solved;
+        const ansHtml = showLiveTotal
+          ? `<span class="eq-ans ${state.solved ? 'eq-ans-solved' : 'eq-ans-gold'}">${total}</span>`
+          : `<span class="eq-ans eq-ans-empty">?</span>`;
+
+        box.innerHTML = `
+          <div style="font-size:0.95rem; font-weight:900; color:var(--ink);">${m.title}</div>
+          <div class="equation-row" style="font-size:clamp(1.4rem, 1.15rem + 1.2vw, 1.95rem);">
+            <span class="eq-paren">(</span>
+            <span class="eq-a">${a}</span>
+            <span class="eq-op">×</span>
+            <span class="eq-b">${b}</span>
+            <span class="eq-paren">)</span>
+            <span class="eq-op">×</span>
+            <span class="eq-c">${c}</span>
+            <span class="eq-op">=</span>
+            ${ansHtml}
+          </div>
+          <div class="layer-helper">
+            ${state.profile === '5'
+              ? `Tu caja tiene ahora ${total} ${total === 1 ? 'bloque' : 'bloques'}`
+              : `1 piso actual = ${a} × ${b} = ${base} ${base === 1 ? 'bloque' : 'bloques'}`}
+          </div>
+        `;
+        return;
+      }
+
+      // Modo Laboratorio 3D
+      const repeatedFloors = Array(c).fill(base).join(' + ');
+      box.innerHTML = `
+        ${dimTags}
+        <div class="equation-row">
+          <span class="eq-paren">(</span>
+          <span class="eq-a">${a}</span>
+          <span class="eq-op">×</span>
+          <span class="eq-b">${b}</span>
+          <span class="eq-paren">)</span>
+          <span class="eq-op">×</span>
+          <span class="eq-c">${c}</span>
+          <span class="eq-op">=</span>
+          <span class="eq-ans eq-ans-gold">${total}</span>
+        </div>
+        <div class="layer-helper">
+          1 piso: <strong>${a} × ${b} = ${base}</strong> · ${c} ${c === 1 ? 'piso' : 'pisos'}: <strong>${repeatedFloors} = ${total}</strong>
+        </div>
+      `;
+    }
+
+    function renderAnswerZone() {
+      const zone = document.getElementById('answer-zone');
+
+      if (state.mode === 'challenge') {
+        if (state.inputMode === 'choices') {
+          const colors = ['btn-coral', 'btn-teal', 'btn-amber', 'btn-indigo'];
+          zone.innerHTML = `
+            <div class="choices-grid">
+              ${state.choices.map((val, i) => `
+                <button type="button" data-choice="${val}" class="btn-25d ${colors[i % 4]} choice-btn">
+                  ${val}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          zone.querySelectorAll('[data-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => checkChallengeAnswer(btn.dataset.choice, btn));
+          });
+        } else {
+          const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'];
+          zone.innerHTML = `
+            <div class="keypad-grid">
+              ${keys.map((k) => {
+                if (k === 'del') {
+                  return `<button type="button" data-key="del" class="btn-25d btn-neutral key-btn" aria-label="Borrar cifra">⌫</button>`;
+                }
+                if (k === 'ok') {
+                  return `<button type="button" id="btn-keypad-ok" data-key="ok" class="btn-25d btn-mint key-btn" aria-label="Comprobar respuesta">✓</button>`;
+                }
+                return `<button type="button" data-key="${k}" class="btn-25d btn-neutral key-btn">${k}</button>`;
+              }).join('')}
+            </div>
+          `;
+          zone.querySelectorAll('[data-key]').forEach((btn) => {
+            btn.addEventListener('click', () => pressKey(btn.dataset.key));
+          });
+        }
+        return;
+      }
+
+      // Controles +/- para Constructor y Laboratorio 3D
+      const maxDim = state.profile === '5'
+        ? (state.mode === 'lab' ? 4 : 3)
+        : 5;
+
+      const rows = [
+        { axis: 'a', title: '📏 Largo', sub: 'Bloques por fila', color: 'var(--coral-dark)', btnClass: 'btn-coral', val: state.a },
+        { axis: 'b', title: '📐 Ancho', sub: 'Filas por piso',   color: 'var(--teal-dark)',  btnClass: 'btn-teal',  val: state.b },
+        { axis: 'c', title: '🏢 Pisos', sub: 'Capas apiladas',   color: 'var(--indigo)',     btnClass: 'btn-indigo', val: state.c }
+      ];
+
+      let extraFooter = '';
+      if (state.mode === 'builder') {
+        const submitLabel = state.profile === '8' ? '✅ ¡Entregar encargo!' : '✅ ¡Entregar caja!';
+        extraFooter = `
+          <div style="display:flex; gap:0.5rem; max-inline-size:390px; width:100%; margin:0.15rem auto 0;">
+            <button type="button" id="btn-submit-mission" class="btn-25d btn-mint" style="flex:1; font-size:1rem;">
+              ${submitLabel}
+            </button>
+            <button type="button" id="btn-skip-mission" class="btn-25d btn-neutral" aria-label="Otro encargo" title="Nuevo encargo">
+              🎲
+            </button>
+          </div>
+        `;
+      } else {
+        const maxCubeN = state.profile === '5' ? 4 : 5;
+        const unlocked = state.progress[state.profile].cubes || [];
+        let chips = '';
+        for (let n = 1; n <= maxCubeN; n++) {
+          const found = unlocked.includes(n);
+          chips += `
+            <button type="button" data-jump-cube="${n}" class="cube-chip ${found ? 'unlocked' : ''}"
+              title="${found ? `Ver cubo ${n}×${n}×${n}` : '¡Constrúyelo con lados iguales para descubrirlo!'}">
+              <span>${found ? '👑' : '🔒'}</span>
+              <span>${n}×${n}×${n}${found ? ` = ${n ** 3}` : ''}</span>
+            </button>
+          `;
+        }
+        extraFooter = `
+          <div class="cubes-bar">
+            <div class="cubes-bar-title">👑 Cubos Perfectos descubiertos (toca uno desbloqueado)</div>
+            <div class="cubes-slots">${chips}</div>
+          </div>
+        `;
+      }
+
+      zone.innerHTML = `
+        <div class="sliders-stack">
+          ${rows.map((r) => `
+            <div class="dim-control-row">
+              <div class="dim-label" style="color:${r.color};">
+                <span>${r.title}</span>
+                <span class="dim-sub">${r.sub}</span>
+              </div>
+              <div class="stepper-group">
+                <button type="button" data-axis="${r.axis}" data-delta="-1"
+                  class="btn-25d btn-neutral stepper-btn"
+                  aria-label="Reducir ${r.title}" ${r.val <= 1 ? 'disabled' : ''}>−</button>
+                <span class="stepper-val">${r.val}</span>
+                <button type="button" data-axis="${r.axis}" data-delta="1"
+                  class="btn-25d ${r.btnClass} stepper-btn"
+                  aria-label="Aumentar ${r.title}" ${r.val >= maxDim ? 'disabled' : ''}>+</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${extraFooter}
+      `;
+
+      zone.querySelectorAll('[data-axis]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          updateDimension(btn.dataset.axis, Number(btn.dataset.delta));
+        });
+      });
+
+      const submitBtn = document.getElementById('btn-submit-mission');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => submitBuilderMission(submitBtn));
+      }
+      const skipBtn = document.getElementById('btn-skip-mission');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', () => {
+          SoundFX.pop(3);
+          startNewBuilderMission();
+        });
+      }
+
+      zone.querySelectorAll('[data-jump-cube]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const n = Number(chip.dataset.jumpCube);
+          const unlocked = state.progress[state.profile].cubes || [];
+          if (!unlocked.includes(n)) {
+            SoundFX.pop(2);
+            setFeedback(`🔒 ¡Pon Largo, Ancho y Pisos iguales a ${n} para desbloquearlo!`, 'feedback-amber');
+            return;
+          }
+          state.a = n; state.b = n; state.c = n;
+          state.labA = n; state.labB = n; state.labC = n;
+          SoundFX.perfectCube();
+          build3DStructure(true);
+          renderAllUI();
+          setFeedback(`👑 Cubo Perfecto: ${n} × ${n} × ${n} = ${n ** 3} bloques`, 'feedback-amber');
+        });
+      });
+    }
+
+    /* =====================================================================
+       10. VITRINA DE LOGROS Y EVENTOS GLOBALES
+       ===================================================================== */
+    function openTrophyModal() {
+      const prof = state.progress[state.profile];
+      document.getElementById('trophy-title-text').textContent =
+        state.profile === '5' ? 'Logros · 5 años 🦋' : 'Logros · 8 años 🚀';
+
+      document.getElementById('trophy-grid').innerHTML = ACHIEVEMENTS.map((ach) => {
+        const unlocked = prof.stars >= ach.stars;
+        return `
+          <div class="trophy-card ${unlocked ? 'unlocked' : 'locked'}">
+            <span style="font-size:1.85rem;" aria-hidden="true">${ach.icon}</span>
+            <span style="font-size:0.78rem; font-weight:900;">${ach.name}</span>
+            <span style="font-size:0.72rem; font-weight:800; color:#8A5A00;">${ach.stars} ⭐</span>
+          </div>
+        `;
+      }).join('');
+
+      const maxCubeN = state.profile === '5' ? 4 : 5;
+      const unlockedCubes = prof.cubes || [];
+      let cubesHtml = '';
+      for (let n = 1; n <= maxCubeN; n++) {
+        const found = unlockedCubes.includes(n);
+        cubesHtml += `
+          <span class="cube-chip ${found ? 'unlocked' : ''}">
+            <span>${found ? '👑' : '🔒'}</span>
+            <span>${n}³ = ${found ? (n ** 3) : '?'}</span>
+          </span>
+        `;
+      }
+      document.getElementById('modal-cubes-slots').innerHTML = cubesHtml;
+
+      SoundFX.pop(5);
+      trophyDialog.showModal();
+    }
+
+    function switchProfile(p) {
+      if (state.profile === p) return;
+      state.profile = p;
+      state.inputMode = p === '5' ? 'choices' : 'keypad';
+      SoundFX.pop(p === '5' ? 3 : 7);
+      if (state.mode === 'challenge') startNewChallenge();
+      else if (state.mode === 'builder') startNewBuilderMission();
+      else enterLabMode();
+    }
+
+    function switchMode(m) {
+      if (state.mode === m) return;
+      state.mode = m;
+      SoundFX.pop(5);
+      if (m === 'challenge') startNewChallenge();
+      else if (m === 'builder') startNewBuilderMission();
+      else enterLabMode();
+    }
+
+    // Listeners estáticos
+    document.getElementById('btn-profile-5').addEventListener('click', () => switchProfile('5'));
+    document.getElementById('btn-profile-8').addEventListener('click', () => switchProfile('8'));
+
+    document.getElementById('tab-challenge').addEventListener('click', () => switchMode('challenge'));
+    document.getElementById('tab-builder').addEventListener('click', () => switchMode('builder'));
+    document.getElementById('tab-lab').addEventListener('click', () => switchMode('lab'));
+
+    document.getElementById('btn-explode').addEventListener('click', toggleExplodeLayers);
+    document.getElementById('btn-build-anim').addEventListener('click', play1D2D3DAnimation);
+    document.getElementById('btn-flip-box').addEventListener('click', flipBoxOrientation);
+
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      SoundFX.pop(3);
+      frameCameraSmoothly(true);
+    });
+
+    document.getElementById('btn-reset-count').addEventListener('click', () => {
+      state.countedIndices = [];
+      SoundFX.pop(1);
+      syncBlockAppearances();
+    });
+
+    document.getElementById('btn-hint').addEventListener('click', triggerHint);
+
+    document.getElementById('btn-mode-choices').addEventListener('click', () => {
+      state.inputMode = 'choices';
+      state.keypadValue = '';
+      SoundFX.pop(2);
+      renderAllUI();
+    });
+
+    document.getElementById('btn-mode-keypad').addEventListener('click', () => {
+      state.inputMode = 'keypad';
+      state.keypadValue = '';
+      SoundFX.pop(3);
+      renderAllUI();
+    });
+
+    document.getElementById('btn-open-trophy').addEventListener('click', openTrophyModal);
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const on = SoundFX.toggle();
+      document.getElementById('btn-sound').textContent = on ? '🔊' : '🔇';
+      if (on) SoundFX.pop(5);
+    });
+
+    // Soporte de teclado físico para perfil 8 años
+    window.addEventListener('keydown', (e) => {
+      if (trophyDialog.open || state.mode !== 'challenge' || state.inputMode !== 'keypad') return;
+      if (e.key >= '0' && e.key <= '9') {
+        pressKey(e.key);
+      } else if (e.key === 'Backspace') {
+        pressKey('del');
+      } else if (e.key === 'Enter') {
+        pressKey('ok');
+      }
+    });
+
+    // Inicialización
+    updateRendererSize();
+    frameCameraSmoothly(true);
+    startNewChallenge();
+    requestAnimationFrame(animateLoop);
+  </script>
+</body>
+</html>
