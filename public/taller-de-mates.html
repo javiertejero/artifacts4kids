@@ -282,7 +282,7 @@
     <!-- Estrellas, Vitrina y Sonido -->
     <div class="flex items-center gap-2">
       <!-- Contador de estrellas + abrir vitrina -->
-      <button onclick="openTrophyModal()"
+      <button id="btn-trophy" type="button" onclick="openTrophyModal()"
         class="min-h-[44px] px-3 rounded-2xl bg-[#FFF6D6] border-2 border-[#FFD166] flex items-center gap-1.5 font-black text-[#8A5A00] active:scale-95 transition-transform"
         title="Ver logros">
         <span class="text-xl">⭐</span>
@@ -373,24 +373,26 @@
   </main>
 
   <!-- MODAL DE VITRINA DE LOGROS -->
-  <div id="trophy-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+  <dialog id="trophy-modal" aria-labelledby="trophy-title"
+    class="bg-transparent border-0 p-0 m-auto max-w-md w-[calc(100%-2rem)] overflow-visible backdrop:bg-black/40 backdrop:backdrop-blur-sm">
     <div class="bg-white rounded-3xl border-4 border-[#FFD166] max-w-md w-full p-5 shadow-2xl animate-pop">
       <div class="flex items-center justify-between mb-3">
         <h2 class="text-2xl font-black text-[#2D3142] flex items-center gap-2">
           <span>🏆</span>
           <span id="trophy-title">Vitrina de Logros</span>
         </h2>
-        <button onclick="closeTrophyModal()" class="w-11 h-11 rounded-2xl bg-[#F4EFE3] font-black text-xl flex items-center justify-center">✕</button>
+        <button type="button" onclick="closeTrophyModal()" aria-label="Cerrar vitrina de logros"
+          class="w-11 h-11 rounded-2xl bg-[#F4EFE3] font-black text-xl flex items-center justify-center"><span aria-hidden="true">✕</span></button>
       </div>
       <p class="text-sm font-bold text-[#6B7280] mb-4">¡Cada reto resuelto suma una estrella y desbloquea pegatinas!</p>
       <div id="trophy-grid" class="grid grid-cols-3 gap-3 mb-4">
         <!-- Logros generados por JS -->
       </div>
-      <button onclick="closeTrophyModal()" class="btn-25d btn-amber w-full rounded-2xl font-black text-lg">
+      <button type="button" onclick="closeTrophyModal()" class="btn-25d btn-amber w-full rounded-2xl font-black text-lg">
         ¡Seguir jugando!
       </button>
     </div>
-  </div>
+  </dialog>
 
   <script>
     /* =====================================================================
@@ -1437,6 +1439,8 @@
     /* =====================================================================
        9. MODAL DE VITRINA DE LOGROS
        ===================================================================== */
+    let lastTrophyTrigger = null;
+
     function openTrophyModal() {
       const prof = state.progress[state.profile];
       document.getElementById('trophy-title').textContent =
@@ -1457,15 +1461,50 @@
       }).join('');
 
       const modal = document.getElementById('trophy-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      if (!modal.open) {
+        const activeEl = document.activeElement;
+        lastTrophyTrigger =
+          activeEl && activeEl !== document.body && activeEl !== document.documentElement
+            ? activeEl
+            : document.getElementById('btn-trophy');
+        if (typeof modal.showModal === 'function') {
+          modal.showModal();
+        } else {
+          modal.setAttribute('open', '');
+        }
+      }
       SoundFX.pop(5);
     }
 
     function closeTrophyModal() {
       const modal = document.getElementById('trophy-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal.open) {
+        if (typeof modal.close === 'function') {
+          modal.close();
+        } else {
+          modal.removeAttribute('open');
+        }
+      }
+    }
+
+    const trophyModal = document.getElementById('trophy-modal');
+    if (trophyModal) {
+      trophyModal.addEventListener('close', () => {
+        const target =
+          lastTrophyTrigger && lastTrophyTrigger.isConnected
+            ? lastTrophyTrigger
+            : document.getElementById('btn-trophy');
+        lastTrophyTrigger = null;
+        if (target && typeof target.focus === 'function') {
+          target.focus();
+        }
+      });
+
+      trophyModal.addEventListener('click', (event) => {
+        if (event.target === trophyModal) {
+          closeTrophyModal();
+        }
+      });
     }
 
     /* =====================================================================
